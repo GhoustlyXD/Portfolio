@@ -274,7 +274,19 @@ dialog h3{margin:0;font-size:22px}
 .tw{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:900px){.tw{grid-template-columns:minmax(0,1fr)}}
 .clockc{background:radial-gradient(ellipse 70% 70% at 50% 35%,rgba(124,58,237,.18) 0,rgba(22,19,31,.7) 70%);border:1px solid var(--ln);border-radius:12px;padding:22px;text-align:center}
-#tsel{max-width:420px;margin:0 auto}
+#tsel,#tmsel{max-width:420px;margin:0 auto}
+#tmw{margin-top:10px}#tmw[hidden]{display:none}
+.mtab{display:grid;margin-top:4px}
+.mtab div{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:7px 8px;border-top:1px solid var(--ln);font-size:14px;font-variant-numeric:tabular-nums;border-radius:6px}
+.mtab div:first-child{border-top:0;color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.mtab div.cur{background:rgba(124,58,237,.16);box-shadow:inset 3px 0 0 var(--acc)}
+.mtab div.dn span{text-decoration:line-through;color:var(--mu)}
+.mtab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtab em{font-style:normal;color:var(--mu);text-align:right}.mtab b{text-align:right;min-width:5.5em}
+.mtab .good{color:var(--ok)}.mtab .bad{color:var(--red)}
+.ml li:has(small){display:flex;align-items:center}.ml li:has(small) label{flex:1;min-width:0}
+.ml li small{color:var(--mu);margin-left:auto;font-variant-numeric:tabular-nums;padding-left:8px}
+
 #clock{font-weight:700;font-size:clamp(60px,12vw,132px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:22px 0 4px}
 #clock.on{color:var(--acc2)}
 #tsub{color:var(--mu);font-size:15px}
@@ -354,6 +366,7 @@ dialog h3{margin:0;font-size:22px}
     <div class="clockc">
       <label class="f" for="tsel">Working on</label>
       <select id="tsel"></select>
+      <div id="tmw" hidden><label class="f" for="tmsel">Model</label><select id="tmsel"></select></div>
       <div id="clock">0:00:00</div>
       <div id="tsub">Pick an order to start</div>
       <div id="earn">$0</div>
@@ -368,6 +381,7 @@ dialog h3{margin:0;font-size:22px}
       <h2>This order</h2>
       <div id="tstats"></div>
       <div id="tmeter"></div>
+      <div id="tmodels"></div>
       <h2 style="margin-top:20px">Today</h2>
       <div class="log" id="tlog"></div>
     </div>
@@ -569,7 +583,7 @@ function kpis(){
 /* board */
 const OPENML=new Set();
 function mlist(o){const it=o.items||[];if(!it.length)return '';const d=it.filter(x=>x.d).length;
-  return `<details class="ml" data-ml="${esc(o.id)}"${OPENML.has(o.id)?' open':''}><summary><b>${it.length} model${it.length>1?'s':''}</b><span class="mu">${d}/${it.length} done</span><span class="mbar2"><span style="width:${(d/it.length*100).toFixed(1)}%"></span></span></summary><ul>${it.map(x=>`<li class="${x.d?'done':''}"><label><input type="checkbox" data-oi="${esc(o.id)}" data-ii="${esc(x.id)}"${x.d?' checked':''}><span>${esc(x.n)}</span></label></li>`).join('')}</ul></details>`}
+  return `<details class="ml" data-ml="${esc(o.id)}"${OPENML.has(o.id)?' open':''}><summary><b>${it.length} model${it.length>1?'s':''}</b><span class="mu">${d}/${it.length} done</span><span class="mbar2"><span style="width:${(d/it.length*100).toFixed(1)}%"></span></span></summary><ul>${it.map(x=>`<li class="${x.d?'done':''}"><label><input type="checkbox" data-oi="${esc(o.id)}" data-ii="${esc(x.id)}"${x.d?' checked':''}><span>${esc(x.n)}</span></label>${itSecs(o,x)>=60?`<small>${fh(itSecs(o,x))}</small>`:''}</li>`).join('')}</ul></details>`}
 let draftItems=[];
 const iid=()=>'i'+now().toString(36)+Math.random().toString(36).slice(2,6);
 function drawItems(){$('#o_items').innerHTML=draftItems.map((x,i)=>`<li class="${x.d?'done':''}"><input type="checkbox" data-di="${i}"${x.d?' checked':''} aria-label="Done"><input type="text" data-dn="${i}" value="${esc(x.n)}" aria-label="Model name"><button type="button" data-dr="${i}" aria-label="Remove model">✕</button></li>`).join('');
@@ -703,7 +717,7 @@ $('#of').onsubmit=e=>{
   base.title=t;base.price=parseFloat(base.price)||0;base.rate=parseFloat(base.rate)||0;base.up=Math.max(0,parseFloat(base.up)||0);
   const wasPaid=!!base.paid;base.paid=$('#o_paid').checked;if(base.paid&&!wasPaid)base.paidAt=now();if(!base.paid)delete base.paidAt;
   if($('#o_itemin').value.trim()){addItems($('#o_itemin').value);$('#o_itemin').value=''}
-  base.items=draftItems.filter(x=>x.n.trim()).map(x=>({...x,n:x.n.trim()}));base.imgs=draftImgs;save(base);$('#dlg').close();renderAll();
+  base.items=draftItems.filter(x=>x.n.trim()).map(x=>{const cur=itemOf(base,x.id);return {...x,n:x.n.trim(),...(cur?{secs:cur.secs||0}:{})}});if(base.runm&&!itemOf(base,base.runm))delete base.runm;base.imgs=draftImgs;save(base);$('#dlg').close();renderAll();
 };
 async function addFiles(files){
   const fs=[...files].filter(f=>/^image\//.test(f.type));if(!fs.length)return;
@@ -734,17 +748,25 @@ $('#viewer').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){VI--;drawV()
 
 /* timer */
 function setSel(id){sel=id;store('oz-sel',id||'')}
+let SELM={};try{SELM=JSON.parse(localStorage.getItem('oz-selm')||'{}')}catch(e){}
+const itemOf=(o,id)=>(o?.items||[]).find(x=>x.id===id);
+const itSecs=(o,x)=>(x.secs||0)+(o.run&&o.runm===x.id?(now()-o.run)/1000:0);
+function selmOf(o){if(!o)return '';if(o.run)return itemOf(o,o.runm)?o.runm:'';const m=SELM[o.id];return itemOf(o,m)?m:''}
+function setSelm(o,m){SELM[o.id]=m;store('oz-selm',JSON.stringify(SELM))}
+function credit(c,e){const s=c.run,d=(e-s)/1000;c.secs=(c.secs||0)+d;c.log=[...(c.log||[]),{s,e,...(c.runm?{m:c.runm}:{})}].slice(-300);const x=itemOf(c,c.runm);if(x)x.secs=(x.secs||0)+d;c.run=null;delete c.runm}
 let lastT=0;
 function toggle(o){
   if(!o||now()-lastT<700)return;lastT=now();
-  if(o.run){mut(o,c=>{const s=c.run,e=now();c.secs=(c.secs||0)+(e-s)/1000;c.log=[...(c.log||[]),{s,e}].slice(-300);c.run=null})}
-  else{const r=running();if(r&&r.id!==o.id)mut(r,c=>{const s=c.run,e=now();c.secs=(c.secs||0)+(e-s)/1000;c.log=[...(c.log||[]),{s,e}].slice(-300);c.run=null});
-    mut(o,c=>{c.run=now();if(c.status==='todo')c.status='doing'})}
+  if(o.run){mut(o,c=>credit(c,now()))}
+  else{const r=running();if(r&&r.id!==o.id)mut(r,c=>credit(c,now()));
+    const m=selmOf(o);mut(o,c=>{c.run=now();if(m)c.runm=m;if(c.status==='todo')c.status='doing'})}
 }
 function renderTimer(){
   const list=Object.values(O).filter(o=>o.status!=='done'||o.id===sel||o.run).sort((a,b)=>(b.run?1:0)-(a.run?1:0)||(b.created||0)-(a.created||0));
   if(!O[sel])setSel(running()?.id||list[0]?.id||null);
   const ts=$('#tsel');if(document.activeElement!==ts){ts.innerHTML=list.length?list.map(o=>`<option value="${esc(o.id)}">${esc(o.title)}${o.client?' · '+esc(o.client):''}${o.run?' (running)':''}</option>`).join(''):'<option value="">No open orders</option>';ts.value=sel||''}
+  {const o=O[sel],it=o?.items||[],ms=$('#tmsel');$('#tmw').hidden=!it.length;
+    if(it.length&&document.activeElement!==ms){const m=selmOf(o);ms.innerHTML=`<option value="">Whole order (no model)</option>`+it.map(x=>`<option value="${esc(x.id)}">${x.d?'✓ ':''}${esc(x.n)} · ${fh(itSecs(o,x))}</option>`).join('');ms.value=m}}
   if(document.activeElement!==$('#rate'))$('#rate').value=S.rate??'';
   if(document.activeElement!==$('#ratec'))$('#ratec').value=S.ratec||'USD';
   tick();
@@ -755,12 +777,13 @@ function tick(){
   go.disabled=!o;go.classList.toggle('on',!!o?.run);go.textContent=o?.run?'PAUSE':o&&secsOf(o)>0?'RESUME':'START';
   $('#clock').classList.toggle('on',!!o?.run);
   const s=o?secsOf(o):0;$('#clock').textContent=clk(s);
-  $('#tsub').textContent=o?`${o.client||'No client'} · ${o.run?'running':'paused'}`:'Add an order on the board to start timing';
+  {const cm=itemOf(o,selmOf(o));$('#tsub').textContent=o?`${cm?cm.n+' · '+fh(itSecs(o,cm))+' on this model':o.client||'No client'} · ${o.run?'running':'paused'}`:'Add an order on the board to start timing'}
   const r=rateOf(o),eUSD=toUSD(r.v,r.c)*s/3600;
   $('#earn').textContent=show(eUSD);
   $('#earn2').textContent=o?`at ${money(r.v,r.c)}/h · `+['USD','TRY','Robux'].filter(c=>c!==CUR).map(c=>money(fromUSD(eUSD,c),c)).join(' · '):'';
   $$('[data-tt]').forEach(el=>{const x=O[el.dataset.tt];if(x)el.textContent=fh(secsOf(x))});
-  if(!o){$('#tstats').innerHTML='<p class="mu sm">Nothing selected.</p>';$('#tmeter').innerHTML='';$('#tlog').innerHTML='';return}
+  if(!o){$('#tstats').innerHTML='<p class="mu sm">Nothing selected.</p>';$('#tmeter').innerHTML='';$('#tmodels').innerHTML='';$('#tlog').innerHTML='';return}
+  drawModels(o);
   const pUSD=toUSD(o.price,o.cur),h=s/3600,eff=h>=1/60&&pUSD>0?pUSD/h:null,rUSD=toUSD(r.v,r.c);
   $('#tstats').innerHTML=[
     ['Time on it',fh(s)],
@@ -772,22 +795,40 @@ function tick(){
     $('#tmeter').innerHTML=`<div class="meter${pct>100?' over':''}"><span style="width:${Math.min(100,pct).toFixed(1)}%"></span></div><p class="mu sm" style="margin:6px 0 0">${pct<=100?`${fh(left)} left before you go under your rate on this price.`:`You are ${fh(-left)} over: the price no longer covers your rate.`}</p>`}
   else $('#tmeter').innerHTML='';
 }
+function drawModels(o){
+  const it=o.items||[],el=$('#tmodels');if(!it.length){el.innerHTML='';return}
+  const pUSD=toUSD(o.price,o.cur),share=pUSD>0?pUSD/it.length:0,r=rateOf(o),rUSD=toUSD(r.v,r.c),cm=selmOf(o);
+  let ts=0,tp=0;
+  const rows=it.map(x=>{const s=itSecs(o,x),h=s/3600,ph=share&&h>=1/60?share/h:null;if(h>=1/60){ts+=s;tp+=share}
+    const cls=ph==null?'':rUSD>0?(ph>=rUSD?'good':'bad'):'';
+    return `<div class="${x.id===cm?'cur':''}${x.d?' dn':''}"><span title="${esc(x.n)}">${esc(x.n)}</span><em>${fh(s)}</em><em>${share?show(share):'—'}</em><b class="${cls}">${ph!=null?show(ph)+'/h':'—'}</b></div>`}).join('');
+  const avg=ts>0&&tp>0?tp/(ts/3600):null,nt=it.filter(x=>itSecs(o,x)>=60).length,avgT=nt?ts/nt:0;
+  const unt=it.length-nt,est=avgT&&unt?avgT*unt:0;
+  el.innerHTML=`<h2 style="margin-top:20px">Models</h2>
+  <div class="stat"><span>Each model is worth</span><b>${share?esc(show(share))+' <span class="mu" style="font-weight:400">('+esc(money(+o.price,o.cur||'USD'))+' ÷ '+it.length+')</span>':'set a price'}</b></div>
+  <div class="stat"><span>Average per model</span><b>${nt?esc(fh(avgT))+' · '+(avg?esc(show(avg))+'/h':'—'):'—'}</b></div>
+  ${est?`<div class="stat"><span>Est. time for the ${unt} untimed</span><b>${esc(fh(est))}</b></div>`:''}
+  <div class="mtab"><div><span>Model</span><em>Time</em><em>Worth</em><b>$/h</b></div>${rows}</div>
+  <p class="mu sm" style="margin:6px 0 0">The price is split evenly between the models. ${rUSD>0?'Green = at or above your rate, red = below.':''} Only time tracked on a model counts here.</p>`}
 function renderLog(){
   const t0=new Date();t0.setHours(0,0,0,0);const A=t0.getTime(),ev=[];
-  Object.values(O).forEach(o=>{(o.log||[]).forEach(l=>{if(l.e>A)ev.push({o,s:Math.max(l.s,A),e:l.e,man:l.man})});if(o.run)ev.push({o,s:Math.max(o.run,A),e:now(),live:1})});
+  Object.values(O).forEach(o=>{(o.log||[]).forEach(l=>{if(l.e>A)ev.push({o,s:Math.max(l.s,A),e:l.e,man:l.man,m:itemOf(o,l.m)?.n})});if(o.run)ev.push({o,s:Math.max(o.run,A),e:now(),live:1,m:itemOf(o,o.runm)?.n})});
   ev.sort((a,b)=>b.s-a.s);const hm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
   const tot=ev.reduce((a,x)=>a+(x.e-x.s),0)/1000;
-  $('#tlog').innerHTML=ev.length?`<div><time>Total</time><b>${fh(tot)}</b><em></em></div>`+ev.slice(0,12).map(x=>`<div><time>${x.man?'manual':hm(x.s)}</time><span>${esc(x.o.title)}${x.live?' <span style="color:var(--acc)">· now</span>':''}</span><em>${x.man?(x.e>=x.s?'+':'−')+fh(Math.abs(x.e-x.s)/1000):fh((x.e-x.s)/1000)}</em></div>`).join(''):'<p class="mu sm" style="margin:0">No time logged yet today.</p>';
+  $('#tlog').innerHTML=ev.length?`<div><time>Total</time><b>${fh(tot)}</b><em></em></div>`+ev.slice(0,12).map(x=>`<div><time>${x.man?'manual':hm(x.s)}</time><span>${esc(x.o.title)}${x.m?' <span class="mu">· '+esc(x.m)+'</span>':''}${x.live?' <span style="color:var(--acc)">· now</span>':''}</span><em>${x.man?(x.e>=x.s?'+':'−')+fh(Math.abs(x.e-x.s)/1000):fh((x.e-x.s)/1000)}</em></div>`).join(''):'<p class="mu sm" style="margin:0">No time logged yet today.</p>';
 }
 $('#go').onclick=()=>toggle(O[sel]);
 $('#rgo').onclick=()=>toggle(running()||O[sel]);
 $('#tsel').onchange=e=>{setSel(e.target.value);renderTimer()};
+$('#tmsel').onchange=e=>{const o=O[sel];if(!o)return;const m=e.target.value;setSelm(o,m);
+  if(o.run&&o.runm!==m){mut(o,c=>{const t=now();credit(c,t);c.run=t;if(m)c.runm=m})}else renderTimer();e.target.blur()};
 $('#rate').onchange=e=>{S.rate=parseFloat(e.target.value)||0;saveS();renderAll()};
 $('#ratec').onchange=e=>{S.ratec=e.target.value;saveS();renderAll()};
 $('.adj').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
   if(a==='undo'){const u=undo.pop();if(!u)return;const o=JSON.parse(u);save(o);renderAll();return}
   const o=O[sel];if(!o)return;let d=+a*60;if(d<0)d=-Math.min(-d,secsOf(o));if(!d)return;
-  mut(o,c=>{c.secs=Math.max(0,(c.secs||0)+d);const t=now();c.log=[...(c.log||[]),{s:t,e:t+d*1000,man:1}].slice(-300)})};
+  const m=selmOf(o);
+  mut(o,c=>{c.secs=Math.max(0,(c.secs||0)+d);const t=now();c.log=[...(c.log||[]),{s:t,e:t+d*1000,man:1,...(m?{m}:{})}].slice(-300);const x=itemOf(c,m);if(x)x.secs=Math.max(0,(x.secs||0)+d)})};
 document.addEventListener('keydown',e=>{if($('#timer').hidden||e.code!=='Space'||e.repeat)return;const t=document.activeElement?.tagName;if(/INPUT|TEXTAREA|SELECT|BUTTON/.test(t)||$('#dlg').open)return;e.preventDefault();toggle(O[sel])});
 setInterval(()=>{tick();if(new Date().getSeconds()%15===0){renderLog();kpis()}},1000);
 
