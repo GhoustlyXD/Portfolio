@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ozy Tools</title>
-<meta name="claude:search" content="A freelance 3D artist's work panel with three tools: an order board of cards with reference images, client, price, due date and status columns you drag between; a stopwatch that bills by the hour and shows money earned live in dollars, Turkish lira and Robux; and a DevEx converter between Robux, US dollars and Turkish lira with the marketplace fee, plus a payout breakdown from a PayPal dollar or euro payment to euros, a percentage cut and Turkish lira by Revolut. Black theme with purple accents, a collapsible left sidebar and a right column of in-progress orders, in the style of a 3D artist portfolio. Orders can be seen as a vertical list grouped by month with what was earned each month and a monthly bar chart, or as a board. A calendar outlines each order from its start date to its deadline. Similar to a Kanban board, a time tracker and a currency calculator.">
+<meta name="claude:search" content="A freelance 3D artist's work panel with three tools: an order board of cards with reference images, client, price, due date and status columns you drag between; a stopwatch that bills by the hour and shows money earned live in dollars, Turkish lira and Robux; and a DevEx converter between Robux, US dollars and Turkish lira with the marketplace fee, plus a payout breakdown from a PayPal dollar or euro payment to euros, a percentage cut and Turkish lira by Revolut. Black theme with purple accents, a collapsible left sidebar and a right column of in-progress orders, in the style of a 3D artist portfolio. Orders can be seen as a vertical list grouped by month with what was earned each month and a monthly bar chart, or as a board. A calendar outlines each order from its start date to its deadline. Each order can hold a checklist of the models in it. Similar to a Kanban board, a time tracker and a currency calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -135,6 +135,26 @@ section[hidden]{display:none}
 .ta button.go{background:var(--acc);border-color:transparent;color:#fff}.ta button.go:hover{background:#6d28d9}
 .ta select{min-height:36px;padding:2px 8px;font-size:14px;flex:1 1 100%}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+
+/* model lists */
+.iedit{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.iedit li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.iedit li input[type=checkbox]{width:20px;height:20px;min-height:20px;accent-color:var(--acc)}
+.iedit li input[type=text]{min-height:38px;padding:6px 10px}
+.iedit li button{min-height:38px;width:38px;padding:0}
+.iedit li.done input[type=text]{text-decoration:line-through;color:var(--mu)}
+.ml{grid-column:1/-1;border-top:1px solid var(--ln);padding-top:8px;margin-top:2px}
+.ml summary{cursor:pointer;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink2);list-style:none;min-height:32px}
+.ml summary::-webkit-details-marker{display:none}
+.ml summary::before{content:"▸";color:var(--mu);transition:transform .15s}
+.ml[open] summary::before{transform:rotate(90deg)}
+.ml .mbar2{flex:1;max-width:220px;height:6px;border-radius:999px;background:#241f33;overflow:hidden}
+.ml .mbar2 span{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#22c55e)}
+.ml ul{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 14px}
+.ml li label{display:flex;align-items:center;gap:8px;font-size:14px;min-height:32px;cursor:pointer}
+.ml li input{width:18px;height:18px;min-height:18px;accent-color:var(--acc);flex:none}
+.ml li.done span{text-decoration:line-through;color:var(--mu)}
+.tk .ml ul{grid-template-columns:minmax(0,1fr)}
 
 /* calendar */
 .wkn{display:flex;gap:6px}.wkn button{min-height:40px;padding:0 14px}
@@ -449,6 +469,11 @@ dialog h3{margin:0;font-size:22px}
       <div><label class="f" for="o_rate">Own hourly rate (optional)</label><input id="o_rate" type="number" min="0" step="0.5" placeholder="Uses the timer rate"></div>
       <div></div>
     </div>
+    <div>
+      <label class="f" for="o_itemin">Models in this order <span id="o_itemc"></span></label>
+      <ul class="iedit" id="o_items"></ul>
+      <div class="ratebox" style="grid-template-columns:minmax(0,1fr) auto"><input id="o_itemin" placeholder="e.g. Steampunk revolver · press Enter (paste a list to add many)"><button type="button" id="o_itemadd">Add</button></div>
+    </div>
     <div><label class="f" for="o_notes">Notes</label><textarea id="o_notes" rows="3" placeholder="Tris limit, textures, rig, where to deliver…"></textarea></div>
     <div>
       <label class="f">Reference images</label>
@@ -542,6 +567,22 @@ function kpis(){
 }
 
 /* board */
+const OPENML=new Set();
+function mlist(o){const it=o.items||[];if(!it.length)return '';const d=it.filter(x=>x.d).length;
+  return `<details class="ml" data-ml="${esc(o.id)}"${OPENML.has(o.id)?' open':''}><summary><b>${it.length} model${it.length>1?'s':''}</b><span class="mu">${d}/${it.length} done</span><span class="mbar2"><span style="width:${(d/it.length*100).toFixed(1)}%"></span></span></summary><ul>${it.map(x=>`<li class="${x.d?'done':''}"><label><input type="checkbox" data-oi="${esc(o.id)}" data-ii="${esc(x.id)}"${x.d?' checked':''}><span>${esc(x.n)}</span></label></li>`).join('')}</ul></details>`}
+let draftItems=[];
+const iid=()=>'i'+now().toString(36)+Math.random().toString(36).slice(2,6);
+function drawItems(){$('#o_items').innerHTML=draftItems.map((x,i)=>`<li class="${x.d?'done':''}"><input type="checkbox" data-di="${i}"${x.d?' checked':''} aria-label="Done"><input type="text" data-dn="${i}" value="${esc(x.n)}" aria-label="Model name"><button type="button" data-dr="${i}" aria-label="Remove model">✕</button></li>`).join('');
+  const d=draftItems.filter(x=>x.d).length;$('#o_itemc').textContent=draftItems.length?`(${d}/${draftItems.length} done)`:''}
+function addItems(txt){const ls=String(txt).split(/\r?\n|;/).map(x=>x.replace(/^\s*[-•*\d.)]+\s*/,'').trim()).filter(Boolean);ls.forEach(n=>draftItems.push({id:iid(),n,d:false}));drawItems()}
+$('#o_itemadd').onclick=()=>{addItems($('#o_itemin').value);$('#o_itemin').value='';$('#o_itemin').focus()};
+$('#o_itemin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#o_itemadd').click()}});
+$('#o_itemin').addEventListener('paste',e=>{const t=e.clipboardData?.getData('text')||'';if(/\n/.test(t.trim())){e.preventDefault();addItems(t)}});
+$('#o_items').addEventListener('change',e=>{const c=e.target.closest('[data-di]');if(c){draftItems[+c.dataset.di].d=c.checked;drawItems()}});
+$('#o_items').addEventListener('input',e=>{const t=e.target.closest('[data-dn]');if(t)draftItems[+t.dataset.dn].n=t.value});
+$('#o_items').addEventListener('click',e=>{const b=e.target.closest('[data-dr]');if(b){draftItems.splice(+b.dataset.dr,1);drawItems()}});
+function onItemToggle(e){const c=e.target.closest('[data-oi]');if(!c)return;const o=O[c.dataset.oi];if(!o)return;OPENML.add(o.id);mut(o,x=>{const it=(x.items||[]).find(y=>y.id===c.dataset.ii);if(it)it.d=c.checked})}
+function onMlToggle(e){const d=e.target.closest?.('[data-ml]');if(!d)return;if(d.open)OPENML.add(d.dataset.ml);else OPENML.delete(d.dataset.ml)}
 function card(o){
   const imgs=o.imgs||[],late=o.due&&o.status!=='done'&&pd(o.due)<pd(today());
   const dd=o.due?pd(o.due).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
@@ -554,12 +595,13 @@ function card(o){
       <small>${esc(o.client||'No client')}${o.price>0&&(o.cur||'USD')!==CUR?' · ≈ '+esc(show(toUSD(o.price,o.cur))):''}</small>
       <div class="tm"><span>⏱ <span data-tt="${esc(o.id)}">${fh(secsOf(o))}</span></span>${payTag(o)}</div>
       <div class="ta"><button type="button" class="go" data-time="${esc(o.id)}">${o.run?'Pause':'Time'}</button><button type="button" data-edit="${esc(o.id)}">Edit</button><select data-move="${esc(o.id)}" aria-label="Move to">${moveOpts}</select></div>
+      ${mlist(o)}
     </div></article>`;
 }
 function renderBoard(){
   if(OV==='months'){renderMonths();return}
   const f=$('#q').value.trim().toLowerCase();
-  const list=Object.values(O).filter(o=>!f||(o.title+' '+(o.client||'')).toLowerCase().includes(f));
+  const list=Object.values(O).filter(o=>!f||(o.title+' '+(o.client||'')+' '+(o.items||[]).map(x=>x.n).join(' ')).toLowerCase().includes(f));
   $('#board').innerHTML=COLS.map(c=>{
     const it=list.filter(o=>(o.status||'todo')===c.k).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(b.created||0)-(a.created||0));
     const tot=it.filter(o=>o.price>0).reduce((a,o)=>a+toUSD(o.price,o.cur),0);
@@ -581,11 +623,12 @@ function row(o){
       <div class="chips"><span class="st" style="--c:${c.c}"><i></i>${c.n}</span>${payTag(o)}${o.due&&o.status!=='done'?`<span class="st${late?' late':''}">Due ${esc(pd(o.due).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</span>`:''}</div></div>
     <div class="rr"><span class="pz">${o.price>0?esc(money(+o.price,o.cur||'USD')):'—'}${o.price>0&&(o.cur||'USD')!==CUR?`<small class="mu" style="display:block;font-size:13px;font-weight:400">≈ ${esc(show(toUSD(o.price,o.cur)))}</small>`:''}</span>
       <div class="ta"><button type="button" class="go" data-time="${esc(o.id)}">${o.run?'Pause':'Time'}</button><button type="button" data-edit="${esc(o.id)}">Edit</button><select data-move="${esc(o.id)}" aria-label="Move to" style="flex:none;width:auto">${moveOpts}</select></div></div>
+    ${mlist(o)}
   </article>`;
 }
 function renderMonths(){
   const f=$('#q').value.trim().toLowerCase();
-  const all=Object.values(O),list=all.filter(o=>!f||(o.title+' '+(o.client||'')).toLowerCase().includes(f));
+  const all=Object.values(O),list=all.filter(o=>!f||(o.title+' '+(o.client||'')+' '+(o.items||[]).map(x=>x.n).join(' ')).toLowerCase().includes(f));
   const by={};all.forEach(o=>{const k=mk(o);by[k]=by[k]||{p:0,u:0,n:0,s:0,items:[]};by[k].p+=toUSD(recv(o),o.cur);by[k].u+=toUSD(left(o),o.cur);by[k].n++;by[k].s+=secsOf(o)});
   list.forEach(o=>by[mk(o)].items.push(o));
   const keys=Object.keys(by).sort().reverse();
@@ -633,6 +676,7 @@ $('#board').addEventListener('dragover',e=>{const c=e.target.closest('.col');if(
 $('#board').addEventListener('drop',e=>{const c=e.target.closest('.col');if(!c||!dragId)return;e.preventDefault();const o=O[dragId];if(o&&o.status!==c.dataset.col)mut(o,x=>{x.status=c.dataset.col});dragId=null});
 
 /* order dialog */
+for(const id of ['#months','#board']){$(id).addEventListener('change',onItemToggle);$(id).addEventListener('toggle',onMlToggle,true)}
 $('#o_status').innerHTML=COLS.map(c=>`<option value="${c.k}">${c.n}</option>`).join('');
 const F=['client','title','price','cur','date','due','status','rate','up','notes'];
 function openDlg(o){
@@ -641,7 +685,7 @@ function openDlg(o){
   if(!o){$('#o_cur').value='USD';$('#o_status').value='todo';$('#o_date').value=today()}
   if(o&&!o.date)$('#o_date').value=dstr(new Date(o.created||now()));
   $('#o_paid').checked=!!o?.paid;dlgLeft();
-  draftImgs=JSON.parse(JSON.stringify(o?.imgs||[]));drawImgs();$('#o_msg').textContent=assets||local?'':'Only editors of this page can add pictures.';
+  draftImgs=JSON.parse(JSON.stringify(o?.imgs||[]));drawImgs();draftItems=JSON.parse(JSON.stringify(o?.items||[]));drawItems();$('#o_itemin').value='';$('#o_msg').textContent=assets||local?'':'Only editors of this page can add pictures.';
   $('#o_del').hidden=!o;$('#o_del').classList.remove('arm');$('#o_del').textContent='Delete';
   $('#dlg').showModal();if(!o)$('#o_client').focus();
 }
@@ -658,7 +702,8 @@ $('#of').onsubmit=e=>{
   F.forEach(k=>{base[k]=$('#o_'+k).value.trim()});
   base.title=t;base.price=parseFloat(base.price)||0;base.rate=parseFloat(base.rate)||0;base.up=Math.max(0,parseFloat(base.up)||0);
   const wasPaid=!!base.paid;base.paid=$('#o_paid').checked;if(base.paid&&!wasPaid)base.paidAt=now();if(!base.paid)delete base.paidAt;
-  base.imgs=draftImgs;save(base);$('#dlg').close();renderAll();
+  if($('#o_itemin').value.trim()){addItems($('#o_itemin').value);$('#o_itemin').value=''}
+  base.items=draftItems.filter(x=>x.n.trim()).map(x=>({...x,n:x.n.trim()}));base.imgs=draftImgs;save(base);$('#dlg').close();renderAll();
 };
 async function addFiles(files){
   const fs=[...files].filter(f=>/^image\//.test(f.type));if(!fs.length)return;
@@ -846,7 +891,7 @@ $('#right').hidden=false;
 addEventListener('hashchange',()=>{$('#right').style.display=location.hash&&location.hash!=='#orders'?'none':''});if(location.hash&&location.hash!=='#orders')$('#right').style.display='none';
 
 /* csv + export */
-const rows=()=>Object.values(O).map(o=>({Model:o.title,Client:o.client||'',Status:(COLS.find(c=>c.k===o.status)||COLS[0]).n,Price:o.price||'',Currency:o.cur||'USD','Price USD':o.price?Math.round(toUSD(o.price,o.cur)*100)/100:'',Date:o.date||dstr(new Date(o.created||now())),Month:mname(mk(o)),Due:o.due||'',Hours:(secsOf(o)/3600).toFixed(2),Paid:o.paid?'Yes':'No',Upfront:o.up||'',Received:recv(o)||'',Left:left(o)||'',Notes:o.notes||''}));
+const rows=()=>Object.values(O).map(o=>({Model:o.title,Client:o.client||'',Status:(COLS.find(c=>c.k===o.status)||COLS[0]).n,Price:o.price||'',Currency:o.cur||'USD','Price USD':o.price?Math.round(toUSD(o.price,o.cur)*100)/100:'',Date:o.date||dstr(new Date(o.created||now())),Month:mname(mk(o)),Due:o.due||'',Hours:(secsOf(o)/3600).toFixed(2),Paid:o.paid?'Yes':'No',Upfront:o.up||'',Received:recv(o)||'',Left:left(o)||'',Models:(o.items||[]).map(x=>(x.d?'[x] ':'[ ] ')+x.n).join('; '),Notes:o.notes||''}));
 $('#csvb').onclick=async e=>{const r=rows();if(!r.length)return;const h=Object.keys(r[0]);
   const txt=[h,...r.map(x=>h.map(k=>x[k]))].map(a=>a.map(v=>{v=String(v);return /[",\n\t]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
   try{await navigator.clipboard.writeText(txt);e.target.textContent='Copied: paste it in Google Sheets'}catch(x){e.target.textContent='Copy failed'}setTimeout(()=>e.target.textContent='Copy as CSV (for Google Sheets)',2500)};
