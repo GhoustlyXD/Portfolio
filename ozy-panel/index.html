@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ozy Tools</title>
-<meta name="claude:search" content="A freelance 3D artist's work panel with three tools: an order board of cards with reference images, client, price, due date and status columns you drag between; a stopwatch that bills by the hour and shows money earned live in dollars, Turkish lira and Robux; and a DevEx converter between Robux, US dollars and Turkish lira with the marketplace fee. Dark gray theme with blue accents, a collapsible left sidebar and a right column of in-progress orders, in the style of a 3D artist portfolio. Similar to a Kanban board, a time tracker and a currency calculator.">
+<meta name="claude:search" content="A freelance 3D artist's work panel with three tools: an order board of cards with reference images, client, price, due date and status columns you drag between; a stopwatch that bills by the hour and shows money earned live in dollars, Turkish lira and Robux; and a DevEx converter between Robux, US dollars and Turkish lira with the marketplace fee. Dark gray theme with blue accents, a collapsible left sidebar and a right column of in-progress orders, in the style of a 3D artist portfolio. Orders can be seen as a vertical list grouped by month with what was earned each month and a monthly bar chart, or as a board. Similar to a Kanban board, a time tracker and a currency calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -135,6 +135,48 @@ section[hidden]{display:none}
 .ta select{min-height:36px;padding:2px 8px;font-size:14px;flex:1 1 100%}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
 
+/* months */
+.vt{display:flex;border:1px solid #4b5563;border-radius:8px;padding:3px;gap:2px}
+.vt button{min-height:36px;border:0;border-radius:6px;padding:0 12px;font-size:14px}
+.vt button.on{background:#374151;color:#fff}
+.mchart{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:18px 20px;margin-bottom:22px}
+.mchart .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.mchart .hd b{font-size:26px;font-weight:700;color:var(--ok);font-variant-numeric:tabular-nums}
+.mbar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 7em;gap:12px;align-items:center;padding:5px 0;font-size:14px;cursor:pointer;border-radius:6px}
+.mbar:hover span{color:#fff}
+.mbar span{color:var(--ink2)}
+.mbar .tr{height:12px;border-radius:999px;background:#374151;overflow:hidden;display:flex}
+.mbar .tr i{display:block;height:100%}
+.mbar .tr i.p{background:linear-gradient(90deg,#16a34a,#22c55e)}
+.mbar .tr i.u{background:#2563eb80}
+.mbar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.mbar.cur span{color:var(--acc2);font-weight:600}
+.lgd{display:flex;gap:16px;font-size:13px;color:var(--mu);margin-top:8px}.lgd i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.month{margin-bottom:28px;scroll-margin-top:20px}
+.mh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid var(--ln)}
+.mh h3{margin:0;font-size:24px;font-weight:700;line-height:1.1}
+.mh h3 small{display:block;font-size:14px;font-weight:400;color:var(--mu);margin-top:4px}
+.mh .gen{text-align:right}
+.mh .gen b{display:block;font-size:28px;font-weight:700;color:var(--ok);line-height:1.1;font-variant-numeric:tabular-nums}
+.mh .gen small{color:var(--mu);font-size:13px}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:16px;align-items:center;background:#1f2937;border:1px solid var(--ln);border-radius:12px;padding:10px;transition:border-color .2s,transform .2s}
+.row:hover{border-color:rgba(75,85,99,.8);transform:translateX(3px)}
+.row:hover .rt b{color:var(--acc2)}
+.row.run{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.row .th{aspect-ratio:4/3;border-radius:8px;overflow:hidden}
+.row .th>span{font-size:24px}
+.rt b{display:block;font-size:17px;line-height:1.25}
+.rt small{display:block;color:var(--mu);font-size:14px;margin-top:2px}
+.rt .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:1px 9px;border-radius:999px;border:1px solid var(--ln2);color:var(--ink2)}
+.st i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.chips .late{color:#fff;background:var(--red);border-color:transparent}
+.rr{display:grid;gap:8px;justify-items:end;text-align:right}
+.rr .pz{font-size:20px}
+.rr .ta{flex-wrap:nowrap}.rr .ta button{flex:none}
+@media(max-width:640px){.row{grid-template-columns:84px minmax(0,1fr)}.rr{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr);justify-items:stretch;align-items:center}.rr .pz{text-align:left}.rr .ta{justify-content:flex-end}.mbar{grid-template-columns:5.5em minmax(0,1fr) 5.5em}}
+
 /* dialog */
 dialog{background:#1f2937;color:var(--ink);border:1px solid var(--ln2);border-radius:18px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
 dialog::backdrop{background:rgba(0,0,0,.6)}
@@ -226,11 +268,13 @@ dialog h3{margin:0;font-size:22px}
   <div class="btop">
     <h1>Orders</h1>
     <input id="q" type="search" placeholder="Search client or model" aria-label="Search orders">
+    <div class="vt" role="group" aria-label="View"><button type="button" data-ov="months">By month</button><button type="button" data-ov="board">Board</button></div>
     <button class="cta" id="addb" type="button">+ New order</button>
   </div>
+  <div id="months"></div>
   <div class="board" id="board"></div>
   <div class="tools">
-    <span class="mu sm" style="flex:1 1 280px">Drag cards between columns, or use “Move to”. Tap a picture to see it big.</span>
+    <span class="mu sm" id="vhelp" style="flex:1 1 280px"></span>
     <button id="csvb" type="button">Copy as CSV (for Google Sheets)</button>
   </div>
 </div></section>
@@ -304,8 +348,12 @@ dialog h3{margin:0;font-size:22px}
       <div><label class="f" for="o_cur">Currency</label><select id="o_cur"><option>USD</option><option>TRY</option><option>Robux</option></select></div>
     </div>
     <div class="g2">
+      <div><label class="f" for="o_date">Order date (sets the month)</label><input id="o_date" type="date"></div>
       <div><label class="f" for="o_due">Due date</label><input id="o_due" type="date"></div>
-      <div><label class="f" for="o_status">Column</label><select id="o_status"></select></div>
+    </div>
+    <div class="g2">
+      <div><label class="f" for="o_status">Status</label><select id="o_status"></select></div>
+      <div></div>
     </div>
     <div class="g2">
       <div><label class="f" for="o_rate">Own hourly rate (optional)</label><input id="o_rate" type="number" min="0" step="0.5" placeholder="Uses the timer rate"></div>
@@ -384,13 +432,13 @@ function kpis(){
   const ws=new Date();ws.setHours(0,0,0,0);ws.setDate(ws.getDate()-((ws.getDay()+6)%7));const W=ws.getTime();
   let wk=0;all.forEach(o=>{(o.log||[]).forEach(l=>{if(l.e>W)wk+=(l.e-Math.max(l.s,W))/1000});if(o.run)wk+=(now()-Math.max(o.run,W))/1000});
   const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);
-  const earned=all.filter(o=>o.paid&&(o.paidAt||0)>=m0.getTime()).reduce((a,o)=>a+toUSD(o.price,o.cur),0);
+  const cmk=today().slice(0,7),earned=all.filter(o=>o.paid&&mk(o)===cmk).reduce((a,o)=>a+toUSD(o.price,o.cur),0);
   const late=open.filter(o=>o.due&&pd(o.due)<pd(today())).length;
   $('#kp').innerHTML=[
     ['Open orders',open.length,late?`<small style="color:var(--red)">${late} late</small>`:'<small>none late</small>'],
     ['Waiting for payment',show(unpaid),`<small>${all.filter(o=>!o.paid&&o.price>0).length} orders</small>`],
     ['Hours this week',fh(wk),running()?'<small style="color:var(--acc)">timer running</small>':'<small>&nbsp;</small>'],
-    ['Paid this month',show(earned),'<small>marked paid since the 1st</small>']
+    ['Generated this month',show(earned),'<small>paid commissions dated this month</small>']
   ].map(([l,v,s],i)=>`<div class="k${i===3?' hot':''}"><span>${l}</span><b>${esc(v)}</b>${s}</div>`).join('');
 }
 
@@ -410,6 +458,7 @@ function card(o){
     </div></article>`;
 }
 function renderBoard(){
+  if(OV==='months'){renderMonths();return}
   const f=$('#q').value.trim().toLowerCase();
   const list=Object.values(O).filter(o=>!f||(o.title+' '+(o.client||'')).toLowerCase().includes(f));
   $('#board').innerHTML=COLS.map(c=>{
@@ -418,6 +467,47 @@ function renderBoard(){
     return `<div class="col" data-col="${c.k}"><div class="ch"><b><i style="--c:${c.c}"></i>${c.n} <span class="mu" style="font-weight:400">${it.length}</span></b><small>${tot?esc(show(tot)):''}</small></div><div class="cl">${it.length?it.map(card).join(''):`<div class="empty">${c.k==='todo'&&!Object.keys(O).length?'No orders yet. Press “New order” to add your first one.':'Drop a card here'}</div>`}</div></div>`;
   }).join('');
 }
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const mk=o=>(o.date||dstr(new Date(o.created||now()))).slice(0,7);
+const mname=k=>{const [y,m]=k.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'})};
+const mshort=k=>{const [y,m]=k.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('en-US',{month:'short'})+(String(y)!==today().slice(0,4)?' '+String(y).slice(2):'')};
+let OV='months';try{OV=localStorage.getItem('oz-ov')||'months'}catch(e){}
+function row(o){
+  const imgs=o.imgs||[],c=COLS.find(x=>x.k===(o.status||'todo'))||COLS[0],late=o.due&&o.status!=='done'&&pd(o.due)<pd(today());
+  const d=o.date?pd(o.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
+  const moveOpts=COLS.map(x=>`<option value="${x.k}"${x.k===o.status?' selected':''}>${x.n}</option>`).join('');
+  return `<article class="row${o.run?' run':''}" data-id="${esc(o.id)}">
+    <div class="th" data-view="${esc(o.id)}">${imgs.length?`<img src="${esc(imgURL(imgs[0]))}" alt="" loading="lazy">`:`<span>${esc((o.title||'?').trim().slice(0,2).toUpperCase())}</span>`}${imgs.length>1?`<span class="nimg">${imgs.length}</span>`:''}</div>
+    <div class="rt"><b>${esc(o.title)}</b><small>${esc(o.client||'No client')}${d?' · '+esc(d):''} · ⏱ <span data-tt="${esc(o.id)}">${fh(secsOf(o))}</span></small>
+      <div class="chips"><span class="st" style="--c:${c.c}"><i></i>${c.n}</span>${o.price>0?`<span class="tag ${o.paid?'paid':'unpaid'}">${o.paid?'Paid':'Unpaid'}</span>`:''}${o.due&&o.status!=='done'?`<span class="st${late?' late':''}">Due ${esc(pd(o.due).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</span>`:''}</div></div>
+    <div class="rr"><span class="pz">${o.price>0?esc(money(+o.price,o.cur||'USD')):'—'}${o.price>0&&(o.cur||'USD')!==CUR?`<small class="mu" style="display:block;font-size:13px;font-weight:400">≈ ${esc(show(toUSD(o.price,o.cur)))}</small>`:''}</span>
+      <div class="ta"><button type="button" class="go" data-time="${esc(o.id)}">${o.run?'Pause':'Time'}</button><button type="button" data-edit="${esc(o.id)}">Edit</button><select data-move="${esc(o.id)}" aria-label="Move to" style="flex:none;width:auto">${moveOpts}</select></div></div>
+  </article>`;
+}
+function renderMonths(){
+  const f=$('#q').value.trim().toLowerCase();
+  const all=Object.values(O),list=all.filter(o=>!f||(o.title+' '+(o.client||'')).toLowerCase().includes(f));
+  const by={};all.forEach(o=>{const k=mk(o);by[k]=by[k]||{p:0,u:0,n:0,s:0,items:[]};const v=o.price>0?toUSD(o.price,o.cur):0;by[k][o.paid?'p':'u']+=v;by[k].n++;by[k].s+=secsOf(o)});
+  list.forEach(o=>by[mk(o)].items.push(o));
+  const keys=Object.keys(by).sort().reverse();
+  if(!keys.length){$('#months').innerHTML='<div class="empty" style="padding:40px">No commissions yet. Press “New order” to add your first one.</div>';return}
+  const cm=today().slice(0,7),last=keys.slice(0,12),mx=Math.max(...last.map(k=>by[k].p+by[k].u))||1;
+  const tot=keys.reduce((a,k)=>a+by[k].p,0),avg=tot/keys.length;
+  $('#months').innerHTML=`<div class="mchart"><div class="hd"><span class="mu">Generated per month · average ${esc(show(avg))}</span><b>${esc(show(tot))} <small class="mu" style="font-size:14px;font-weight:400">all time</small></b></div>
+    ${last.map(k=>{const m=by[k];return `<div class="mbar${k===cm?' cur':''}" data-jump="${k}" role="button" tabindex="0"><span>${esc(mshort(k))}</span><div class="tr"><i class="p" style="width:${(m.p/mx*100).toFixed(1)}%"></i><i class="u" style="width:${(m.u/mx*100).toFixed(1)}%"></i></div><em>${esc(show(m.p))}</em></div>`}).join('')}
+    <div class="lgd"><span><i style="background:#22c55e"></i>Paid</span><span><i style="background:#2563eb80"></i>Still to be paid</span></div></div>`+
+  keys.filter(k=>by[k].items.length).map(k=>{const m=by[k],it=m.items.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0));
+    return `<div class="month" id="m-${k}"><div class="mh"><h3>${esc(mname(k))}<small>${m.n} commission${m.n>1?'s':''} · ${fh(m.s)} worked${m.s>0&&m.p>0?' · '+esc(show(m.p/(m.s/3600)))+'/h':''}</small></h3><div class="gen"><b>${esc(show(m.p))}</b><small>${m.u>0?esc(show(m.u))+' still to be paid':'all paid'}</small></div></div><div class="rows">${it.map(row).join('')}</div></div>`}).join('');
+}
+function setOV(v){OV=v;store('oz-ov',v);$$('.vt button').forEach(b=>b.classList.toggle('on',b.dataset.ov===v));$('#months').hidden=v!=='months';$('#board').style.display=v==='board'?'':'none';
+  $('#vhelp').textContent=v==='months'?'Each month adds up the commissions dated in it. Green is what was paid; tap a month bar to jump to it.':'Drag cards between columns, or use “Move to”. Tap a picture to see it big.';renderBoard()}
+$('.vt').onclick=e=>{const b=e.target.closest('[data-ov]');if(b)setOV(b.dataset.ov)};
+$('#months').addEventListener('click',e=>{const j=e.target.closest('[data-jump]');if(j){document.getElementById('m-'+j.dataset.jump)?.scrollIntoView({behavior:'smooth'});return}
+  const t=e.target.closest('[data-time]');if(t){const o=O[t.dataset.time];if(o.run)toggle(o);else{setSel(o.id);location.hash='timer'}return}
+  const ed=e.target.closest('[data-edit]');if(ed){openDlg(O[ed.dataset.edit]);return}
+  const v=e.target.closest('[data-view]');if(v){const o=O[v.dataset.view];if(o.imgs?.length)openViewer(o,0);else openDlg(o)}});
+$('#months').addEventListener('keydown',e=>{const j=e.target.closest('[data-jump]');if(j&&(e.key==='Enter'||e.key===' ')){e.preventDefault();j.click()}});
+$('#months').addEventListener('change',e=>{const s=e.target.closest('[data-move]');if(s){const o=O[s.dataset.move];if(o)mut(o,c=>{c.status=s.value})}});
 function renderAll(){kpis();renderBoard();renderTimer();renderSide();$('#ldot').classList.toggle('on',!!running())}
 function renderSide(){
   const act=Object.values(O).filter(o=>o.status==='doing'||o.status==='review'||o.run).sort((a,b)=>(b.run?1:0)-(a.run?1:0)||(a.due||'9999').localeCompare(b.due||'9999'));
@@ -443,13 +533,14 @@ $('#board').addEventListener('dragend',()=>{dragId=null;$$('.tk.drag,.col.over')
 $('#board').addEventListener('dragover',e=>{const c=e.target.closest('.col');if(c&&dragId){e.preventDefault();$$('.col.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')}});
 $('#board').addEventListener('drop',e=>{const c=e.target.closest('.col');if(!c||!dragId)return;e.preventDefault();const o=O[dragId];if(o&&o.status!==c.dataset.col)mut(o,x=>{x.status=c.dataset.col});dragId=null});
 
-/* dialog */
+/* order dialog */
 $('#o_status').innerHTML=COLS.map(c=>`<option value="${c.k}">${c.n}</option>`).join('');
-const F=['client','title','price','cur','due','status','rate','notes'];
+const F=['client','title','price','cur','date','due','status','rate','notes'];
 function openDlg(o){
   editing=o?o.id:null;$('#dt').textContent=o?'Edit order':'New order';
   F.forEach(k=>{$('#o_'+k).value=o?(o[k]??''):''});
-  if(!o){$('#o_cur').value='USD';$('#o_status').value='todo'}
+  if(!o){$('#o_cur').value='USD';$('#o_status').value='todo';$('#o_date').value=today()}
+  if(o&&!o.date)$('#o_date').value=dstr(new Date(o.created||now()));
   $('#o_paid').checked=!!o?.paid;
   draftImgs=JSON.parse(JSON.stringify(o?.imgs||[]));drawImgs();$('#o_msg').textContent=assets||local?'':'Only editors of this page can add pictures.';
   $('#o_del').hidden=!o;$('#o_del').classList.remove('arm');$('#o_del').textContent='Delete';
@@ -595,14 +686,14 @@ $('#right').hidden=false;
 addEventListener('hashchange',()=>{$('#right').style.display=location.hash&&location.hash!=='#orders'?'none':''});if(location.hash&&location.hash!=='#orders')$('#right').style.display='none';
 
 /* csv + export */
-const rows=()=>Object.values(O).map(o=>({Model:o.title,Client:o.client||'',Status:(COLS.find(c=>c.k===o.status)||COLS[0]).n,Price:o.price||'',Currency:o.cur||'USD','Price USD':o.price?Math.round(toUSD(o.price,o.cur)*100)/100:'',Due:o.due||'',Hours:(secsOf(o)/3600).toFixed(2),Paid:o.paid?'Yes':'No',Notes:o.notes||''}));
+const rows=()=>Object.values(O).map(o=>({Model:o.title,Client:o.client||'',Status:(COLS.find(c=>c.k===o.status)||COLS[0]).n,Price:o.price||'',Currency:o.cur||'USD','Price USD':o.price?Math.round(toUSD(o.price,o.cur)*100)/100:'',Date:o.date||dstr(new Date(o.created||now())),Month:mname(mk(o)),Due:o.due||'',Hours:(secsOf(o)/3600).toFixed(2),Paid:o.paid?'Yes':'No',Notes:o.notes||''}));
 $('#csvb').onclick=async e=>{const r=rows();if(!r.length)return;const h=Object.keys(r[0]);
   const txt=[h,...r.map(x=>h.map(k=>x[k]))].map(a=>a.map(v=>{v=String(v);return /[",\n\t]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
   try{await navigator.clipboard.writeText(txt);e.target.textContent='Copied: paste it in Google Sheets'}catch(x){e.target.textContent='Copy failed'}setTimeout(()=>e.target.textContent='Copy as CSV (for Google Sheets)',2500)};
 addEventListener('claude:export',e=>e.detail.setRows('#board',rows()));
 
 /* boot */
-curUI();route();renderAll();
+curUI();route();setOV(OV);renderAll();
 function loadLocal(){local=true;try{O=JSON.parse(localStorage.getItem('oz-orders')||'{}');Object.assign(S,JSON.parse(localStorage.getItem('oz-settings')||'{}'))}catch(e){}renderAll();conv()}
 const C=window.claude;
 if(!C?.use)loadLocal();
