@@ -125,9 +125,10 @@ section[hidden]{display:none}
 .tt b{font-size:16px;line-height:1.2}
 .pz{flex:none;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ok)}
 .tb small{color:var(--mu);font-size:13.5px}
-.tm{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.tm{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}
 .tag{display:inline-block;font-size:13px;padding:1px 9px;border-radius:999px;border:1px solid var(--ln2);color:var(--mu)}
 .tag.paid{border-color:transparent;color:#fff;background:#16a34a;font-weight:600}
+.tag.up{border-color:color-mix(in srgb,var(--acc2) 55%,transparent);color:var(--acc2);background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .tag.unpaid{border-color:color-mix(in srgb,var(--warn) 60%,transparent);color:var(--warn)}
 .ta{display:flex;gap:6px;flex-wrap:wrap}.ta button{flex:1}
 .ta button{min-height:36px;padding:0 10px;font-size:14px;border-radius:10px}
@@ -394,8 +395,13 @@ dialog h3{margin:0;font-size:22px}
       <div></div>
     </div>
     <div class="g2">
+      <div><label class="f" for="o_up">Upfront paid (same currency)</label><input id="o_up" type="number" min="0" step="any" placeholder="0"></div>
+      <div style="align-self:end"><label class="chk"><input type="checkbox" id="o_paid"> Fully paid</label></div>
+    </div>
+    <p class="mu sm" id="o_left" style="margin:-4px 0 0"></p>
+    <div class="g2">
       <div><label class="f" for="o_rate">Own hourly rate (optional)</label><input id="o_rate" type="number" min="0" step="0.5" placeholder="Uses the timer rate"></div>
-      <div style="align-self:end"><label class="chk"><input type="checkbox" id="o_paid"> Paid</label></div>
+      <div></div>
     </div>
     <div><label class="f" for="o_notes">Notes</label><textarea id="o_notes" rows="3" placeholder="Tris limit, textures, rig, where to deliver…"></textarea></div>
     <div>
@@ -464,19 +470,28 @@ function saveS(){
 function mut(o,f){undo.push(JSON.stringify(o));if(undo.length>40)undo.shift();const c=JSON.parse(JSON.stringify(o));f(c);save(c);renderAll()}
 
 /* KPIs */
+const recv=o=>o.price>0?(o.paid?+o.price:Math.min(+o.up||0,+o.price)):0;
+const left=o=>o.price>0?Math.max(0,+o.price-recv(o)):0;
+function payTag(o){if(!(o.price>0))return '';const c=o.cur||'USD';
+  if(o.paid)return '<span class="tag paid">Paid</span>';
+  if(o.up>0)return `<span class="tag up">Upfront ${esc(money(recv(o),c))} · ${esc(money(left(o),c))} left</span>`;
+  return `<span class="tag unpaid">Unpaid · ${esc(money(left(o),c))} left</span>`}
+function dlgLeft(){const pr=parseFloat($('#o_price').value)||0,up=parseFloat($('#o_up').value)||0,c=$('#o_cur').value,pd2=$('#o_paid').checked;
+  $('#o_left').textContent=!(pr>0)?'':pd2?`Fully paid: ${money(pr,c)}.`:up>0?`Client paid ${money(Math.min(up,pr),c)} upfront · ${money(Math.max(0,pr-up),c)} still to pay.`:`Nothing paid yet · ${money(pr,c)} to pay.`}
+['o_price','o_up','o_cur','o_paid'].forEach(i=>$('#'+i).addEventListener('input',dlgLeft));
 function kpis(){
   const all=Object.values(O),open=all.filter(o=>o.status!=='done');
-  const unpaid=all.filter(o=>!o.paid&&o.price>0).reduce((a,o)=>a+toUSD(o.price,o.cur),0);
+  const unpaid=all.reduce((a,o)=>a+toUSD(left(o),o.cur),0);
   const ws=new Date();ws.setHours(0,0,0,0);ws.setDate(ws.getDate()-((ws.getDay()+6)%7));const W=ws.getTime();
   let wk=0;all.forEach(o=>{(o.log||[]).forEach(l=>{if(l.e>W)wk+=(l.e-Math.max(l.s,W))/1000});if(o.run)wk+=(now()-Math.max(o.run,W))/1000});
   const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);
-  const cmk=today().slice(0,7),earned=all.filter(o=>o.paid&&mk(o)===cmk).reduce((a,o)=>a+toUSD(o.price,o.cur),0);
+  const cmk=today().slice(0,7),earned=all.filter(o=>mk(o)===cmk).reduce((a,o)=>a+toUSD(recv(o),o.cur),0);
   const late=open.filter(o=>o.due&&pd(o.due)<pd(today())).length;
   $('#kp').innerHTML=[
     ['Open orders',open.length,late?`<small style="color:var(--red)">${late} late</small>`:'<small>none late</small>'],
-    ['Waiting for payment',show(unpaid),`<small>${all.filter(o=>!o.paid&&o.price>0).length} orders</small>`],
+    ['Still to be paid',show(unpaid),`<small>${all.filter(o=>left(o)>0).length} orders · upfronts counted</small>`],
     ['Hours this week',fh(wk),running()?'<small style="color:var(--acc)">timer running</small>':'<small>&nbsp;</small>'],
-    ['Generated this month',show(earned),'<small>paid commissions dated this month</small>']
+    ['Generated this month',show(earned),'<small>received from this month\'s commissions</small>']
   ].map(([l,v,s],i)=>`<div class="k${i===3?' hot':''}"><span>${l}</span><b>${esc(v)}</b>${s}</div>`).join('');
 }
 
@@ -491,7 +506,7 @@ function card(o){
     <div class="tb">
       <div class="tt"><b>${esc(o.title)}</b><span class="pz">${o.price>0?esc(money(+o.price,o.cur||'USD')):''}</span></div>
       <small>${esc(o.client||'No client')}${o.price>0&&(o.cur||'USD')!==CUR?' · ≈ '+esc(show(toUSD(o.price,o.cur))):''}</small>
-      <div class="tm"><span>⏱ <span data-tt="${esc(o.id)}">${fh(secsOf(o))}</span></span>${o.price>0?`<span class="tag ${o.paid?'paid':'unpaid'}">${o.paid?'Paid':'Unpaid'}</span>`:''}</div>
+      <div class="tm"><span>⏱ <span data-tt="${esc(o.id)}">${fh(secsOf(o))}</span></span>${payTag(o)}</div>
       <div class="ta"><button type="button" class="go" data-time="${esc(o.id)}">${o.run?'Pause':'Time'}</button><button type="button" data-edit="${esc(o.id)}">Edit</button><select data-move="${esc(o.id)}" aria-label="Move to">${moveOpts}</select></div>
     </div></article>`;
 }
@@ -517,7 +532,7 @@ function row(o){
   return `<article class="row${o.run?' run':''}" data-id="${esc(o.id)}">
     <div class="th" data-view="${esc(o.id)}">${imgs.length?`<img src="${esc(imgURL(imgs[0]))}" alt="" loading="lazy">`:`<span>${esc((o.title||'?').trim().slice(0,2).toUpperCase())}</span>`}${imgs.length>1?`<span class="nimg">${imgs.length}</span>`:''}</div>
     <div class="rt"><b>${esc(o.title)}</b><small>${esc(o.client||'No client')}${d?' · '+esc(d):''} · ⏱ <span data-tt="${esc(o.id)}">${fh(secsOf(o))}</span></small>
-      <div class="chips"><span class="st" style="--c:${c.c}"><i></i>${c.n}</span>${o.price>0?`<span class="tag ${o.paid?'paid':'unpaid'}">${o.paid?'Paid':'Unpaid'}</span>`:''}${o.due&&o.status!=='done'?`<span class="st${late?' late':''}">Due ${esc(pd(o.due).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</span>`:''}</div></div>
+      <div class="chips"><span class="st" style="--c:${c.c}"><i></i>${c.n}</span>${payTag(o)}${o.due&&o.status!=='done'?`<span class="st${late?' late':''}">Due ${esc(pd(o.due).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</span>`:''}</div></div>
     <div class="rr"><span class="pz">${o.price>0?esc(money(+o.price,o.cur||'USD')):'—'}${o.price>0&&(o.cur||'USD')!==CUR?`<small class="mu" style="display:block;font-size:13px;font-weight:400">≈ ${esc(show(toUSD(o.price,o.cur)))}</small>`:''}</span>
       <div class="ta"><button type="button" class="go" data-time="${esc(o.id)}">${o.run?'Pause':'Time'}</button><button type="button" data-edit="${esc(o.id)}">Edit</button><select data-move="${esc(o.id)}" aria-label="Move to" style="flex:none;width:auto">${moveOpts}</select></div></div>
   </article>`;
@@ -525,7 +540,7 @@ function row(o){
 function renderMonths(){
   const f=$('#q').value.trim().toLowerCase();
   const all=Object.values(O),list=all.filter(o=>!f||(o.title+' '+(o.client||'')).toLowerCase().includes(f));
-  const by={};all.forEach(o=>{const k=mk(o);by[k]=by[k]||{p:0,u:0,n:0,s:0,items:[]};const v=o.price>0?toUSD(o.price,o.cur):0;by[k][o.paid?'p':'u']+=v;by[k].n++;by[k].s+=secsOf(o)});
+  const by={};all.forEach(o=>{const k=mk(o);by[k]=by[k]||{p:0,u:0,n:0,s:0,items:[]};by[k].p+=toUSD(recv(o),o.cur);by[k].u+=toUSD(left(o),o.cur);by[k].n++;by[k].s+=secsOf(o)});
   list.forEach(o=>by[mk(o)].items.push(o));
   const keys=Object.keys(by).sort().reverse();
   if(!keys.length){$('#months').innerHTML='<div class="empty" style="padding:40px">No commissions yet. Press “New order” to add your first one.</div>';return}
@@ -533,12 +548,12 @@ function renderMonths(){
   const tot=keys.reduce((a,k)=>a+by[k].p,0),avg=tot/keys.length;
   $('#months').innerHTML=`<div class="mchart"><div class="hd"><span class="mu">Generated per month · average ${esc(show(avg))}</span><b>${esc(show(tot))} <small class="mu" style="font-size:14px;font-weight:400">all time</small></b></div>
     ${last.map(k=>{const m=by[k];return `<div class="mbar${k===cm?' cur':''}" data-jump="${k}" role="button" tabindex="0"><span>${esc(mshort(k))}</span><div class="tr"><i class="p" style="width:${(m.p/mx*100).toFixed(1)}%"></i><i class="u" style="width:${(m.u/mx*100).toFixed(1)}%"></i></div><em>${esc(show(m.p))}</em></div>`}).join('')}
-    <div class="lgd"><span><i style="background:#22c55e"></i>Paid</span><span><i style="background:#7c3aed80"></i>Still to be paid</span></div></div>`+
+    <div class="lgd"><span><i style="background:#22c55e"></i>Received (upfronts included)</span><span><i style="background:#7c3aed80"></i>Still to be paid</span></div></div>`+
   keys.filter(k=>by[k].items.length).map(k=>{const m=by[k],it=m.items.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0));
     return `<div class="month" id="m-${k}"><div class="mh"><h3>${esc(mname(k))}<small>${m.n} commission${m.n>1?'s':''} · ${fh(m.s)} worked${m.s>0&&m.p>0?' · '+esc(show(m.p/(m.s/3600)))+'/h':''}</small></h3><div class="gen"><b>${esc(show(m.p))}</b><small>${m.u>0?esc(show(m.u))+' still to be paid':'all paid'}</small></div></div><div class="rows">${it.map(row).join('')}</div></div>`}).join('');
 }
 function setOV(v){OV=v;store('oz-ov',v);$$('.vt button').forEach(b=>b.classList.toggle('on',b.dataset.ov===v));$('#months').hidden=v!=='months';$('#board').style.display=v==='board'?'':'none';
-  $('#vhelp').textContent=v==='months'?'Each month adds up the commissions dated in it. Green is what was paid; tap a month bar to jump to it.':'Drag cards between columns, or use “Move to”. Tap a picture to see it big.';renderBoard()}
+  $('#vhelp').textContent=v==='months'?'Each month adds up the commissions dated in it. Green is what clients already paid, upfronts included; tap a month bar to jump to it.':'Drag cards between columns, or use “Move to”. Tap a picture to see it big.';renderBoard()}
 $('.vt').onclick=e=>{const b=e.target.closest('[data-ov]');if(b)setOV(b.dataset.ov)};
 $('#months').addEventListener('click',e=>{const j=e.target.closest('[data-jump]');if(j){document.getElementById('m-'+j.dataset.jump)?.scrollIntoView({behavior:'smooth'});return}
   const t=e.target.closest('[data-time]');if(t){const o=O[t.dataset.time];if(o.run)toggle(o);else{setSel(o.id);location.hash='timer'}return}
@@ -573,13 +588,13 @@ $('#board').addEventListener('drop',e=>{const c=e.target.closest('.col');if(!c||
 
 /* order dialog */
 $('#o_status').innerHTML=COLS.map(c=>`<option value="${c.k}">${c.n}</option>`).join('');
-const F=['client','title','price','cur','date','due','status','rate','notes'];
+const F=['client','title','price','cur','date','due','status','rate','up','notes'];
 function openDlg(o){
   editing=o?o.id:null;$('#dt').textContent=o?'Edit order':'New order';
   F.forEach(k=>{$('#o_'+k).value=o?(o[k]??''):''});
   if(!o){$('#o_cur').value='USD';$('#o_status').value='todo';$('#o_date').value=today()}
   if(o&&!o.date)$('#o_date').value=dstr(new Date(o.created||now()));
-  $('#o_paid').checked=!!o?.paid;
+  $('#o_paid').checked=!!o?.paid;dlgLeft();
   draftImgs=JSON.parse(JSON.stringify(o?.imgs||[]));drawImgs();$('#o_msg').textContent=assets||local?'':'Only editors of this page can add pictures.';
   $('#o_del').hidden=!o;$('#o_del').classList.remove('arm');$('#o_del').textContent='Delete';
   $('#dlg').showModal();if(!o)$('#o_client').focus();
@@ -595,7 +610,7 @@ $('#of').onsubmit=e=>{
   const base=editing&&O[editing]?JSON.parse(JSON.stringify(O[editing])):{id:'o'+now().toString(36)+Math.random().toString(36).slice(2,6),created:now(),secs:0,run:null,log:[]};
   if(editing&&O[editing])undo.push(JSON.stringify(O[editing]));
   F.forEach(k=>{base[k]=$('#o_'+k).value.trim()});
-  base.title=t;base.price=parseFloat(base.price)||0;base.rate=parseFloat(base.rate)||0;
+  base.title=t;base.price=parseFloat(base.price)||0;base.rate=parseFloat(base.rate)||0;base.up=Math.max(0,parseFloat(base.up)||0);
   const wasPaid=!!base.paid;base.paid=$('#o_paid').checked;if(base.paid&&!wasPaid)base.paidAt=now();if(!base.paid)delete base.paidAt;
   base.imgs=draftImgs;save(base);$('#dlg').close();renderAll();
 };
@@ -741,7 +756,7 @@ $('#right').hidden=false;
 addEventListener('hashchange',()=>{$('#right').style.display=location.hash&&location.hash!=='#orders'?'none':''});if(location.hash&&location.hash!=='#orders')$('#right').style.display='none';
 
 /* csv + export */
-const rows=()=>Object.values(O).map(o=>({Model:o.title,Client:o.client||'',Status:(COLS.find(c=>c.k===o.status)||COLS[0]).n,Price:o.price||'',Currency:o.cur||'USD','Price USD':o.price?Math.round(toUSD(o.price,o.cur)*100)/100:'',Date:o.date||dstr(new Date(o.created||now())),Month:mname(mk(o)),Due:o.due||'',Hours:(secsOf(o)/3600).toFixed(2),Paid:o.paid?'Yes':'No',Notes:o.notes||''}));
+const rows=()=>Object.values(O).map(o=>({Model:o.title,Client:o.client||'',Status:(COLS.find(c=>c.k===o.status)||COLS[0]).n,Price:o.price||'',Currency:o.cur||'USD','Price USD':o.price?Math.round(toUSD(o.price,o.cur)*100)/100:'',Date:o.date||dstr(new Date(o.created||now())),Month:mname(mk(o)),Due:o.due||'',Hours:(secsOf(o)/3600).toFixed(2),Paid:o.paid?'Yes':'No',Upfront:o.up||'',Received:recv(o)||'',Left:left(o)||'',Notes:o.notes||''}));
 $('#csvb').onclick=async e=>{const r=rows();if(!r.length)return;const h=Object.keys(r[0]);
   const txt=[h,...r.map(x=>h.map(k=>x[k]))].map(a=>a.map(v=>{v=String(v);return /[",\n\t]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
   try{await navigator.clipboard.writeText(txt);e.target.textContent='Copied: paste it in Google Sheets'}catch(x){e.target.textContent='Copy failed'}setTimeout(()=>e.target.textContent='Copy as CSV (for Google Sheets)',2500)};
