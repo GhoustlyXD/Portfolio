@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ozy Tools</title>
-<meta name="claude:search" content="A freelance 3D artist's work panel with three tools: an order board of cards with reference images, client, price, due date and status columns you drag between; a stopwatch that bills by the hour and shows money earned live in dollars, Turkish lira and Robux; and a DevEx converter between Robux, US dollars and Turkish lira with the marketplace fee, plus a payout breakdown from a PayPal dollar or euro payment to euros, a percentage cut and Turkish lira by Revolut. Black theme with purple accents, a collapsible left sidebar and a right column of in-progress orders, in the style of a 3D artist portfolio. Orders can be seen as a vertical list grouped by month with what was earned each month and a monthly bar chart, or as a board. Similar to a Kanban board, a time tracker and a currency calculator.">
+<meta name="claude:search" content="A freelance 3D artist's work panel with three tools: an order board of cards with reference images, client, price, due date and status columns you drag between; a stopwatch that bills by the hour and shows money earned live in dollars, Turkish lira and Robux; and a DevEx converter between Robux, US dollars and Turkish lira with the marketplace fee, plus a payout breakdown from a PayPal dollar or euro payment to euros, a percentage cut and Turkish lira by Revolut. Black theme with purple accents, a collapsible left sidebar and a right column of in-progress orders, in the style of a 3D artist portfolio. Orders can be seen as a vertical list grouped by month with what was earned each month and a monthly bar chart, or as a board. A calendar outlines each order from its start date to its deadline. Similar to a Kanban board, a time tracker and a currency calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -79,7 +79,7 @@ nav a.on{background:#241f33;color:#fff}
  html,body{height:auto}
  #side,#side:hover,#side:focus-within{width:auto;flex-direction:row;align-items:center;gap:10px;padding:10px 14px;position:sticky;top:0;border-right:0;border-bottom:1px solid var(--ln);background:rgba(9,8,13,.92)}
  .prof{margin:0}.av{width:40px;height:40px;font-size:14px}.pn{display:none}
- nav{display:flex;flex:1;gap:2px}nav a{padding:0 10px;gap:6px}nav a span{display:none}nav a.on span{display:inline;opacity:1}
+ nav{display:flex;flex:1;gap:2px}nav a{padding:0 10px;gap:6px}nav a span{display:none}nav a.on span{display:none}
  .sfoot{border:0;padding:0}.sfoot small{display:none}.curs{grid-auto-flow:column}
  #mainc{overflow:visible}
 }
@@ -135,6 +135,36 @@ section[hidden]{display:none}
 .ta button.go{background:var(--acc);border-color:transparent;color:#fff}.ta button.go:hover{background:#6d28d9}
 .ta select{min-height:36px;padding:2px 8px;font-size:14px;flex:1 1 100%}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+
+/* calendar */
+.wkn{display:flex;gap:6px}.wkn button{min-height:40px;padding:0 14px}
+.cal{background:var(--pn);border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+.cdh{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--ln)}
+.cdh span{padding:10px 8px;font-size:13px;color:var(--mu);font-weight:600}
+.cwk{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-flow:row dense;grid-auto-rows:min-content;align-content:start;min-height:118px;padding-bottom:8px;border-bottom:1px solid var(--ln)}
+.cwk:last-child{border-bottom:0}
+.cbg{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));pointer-events:none}
+.cbg i{border-right:1px solid var(--ln)}.cbg i:last-child{border-right:0}
+.cbg i.out{background:rgba(0,0,0,.25)}
+.cbg i.today{background:rgba(124,58,237,.12)}
+.cdn{grid-row:1;padding:6px 8px 4px;font-size:14px;color:var(--ink2);position:relative}
+.cdn.out{color:#5f5878}
+.cdn.today b{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff}
+.cdn b{font-weight:600}
+.ev{position:relative;margin:2px 3px;min-height:26px;padding:2px 8px;display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.2;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);color:#fff;border-radius:8px;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;min-width:0}
+.ev:hover{background:color-mix(in srgb,var(--c) 32%,transparent)}
+.ev.cl{border-left-style:dashed;border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}
+.ev.cr{border-right-style:dashed;border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
+.ev span{overflow:hidden;text-overflow:ellipsis}
+.ev em{margin-left:auto;font-style:normal;flex:none;font-weight:700}
+.ev.done{opacity:.55}
+.ev.late{--c:#ef4444}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln);cursor:pointer}
+.dl:first-child{border-top:0}
+.dl b{display:block}.dl small{color:var(--mu);font-size:13.5px}
+.dl .dd{text-align:right;font-variant-numeric:tabular-nums}
+.dl .dd b{font-size:18px}.dl .dd b.late{color:var(--red)}.dl .dd b.soon{color:var(--warn)}
+@media(max-width:640px){.cwk{min-height:84px}.ev{font-size:11.5px;padding:1px 4px;min-height:22px}.ev em{display:none}.cdn{font-size:12.5px;padding:4px}}
 
 /* revolut */
 .rv{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
@@ -277,7 +307,7 @@ dialog h3{margin:0;font-size:22px}
 <div class="app">
 <aside id="side">
   <div class="prof"><div class="av">OZ<i id="ldot"></i></div><div class="pn"><b>Ozy</b><small>3D Artist · Orders panel</small></div></div>
-  <nav aria-label="Tools"><a href="#orders" data-v="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Orders</span></a><a href="#timer" data-v="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg><span>Timer</span></a><a href="#devex" data-v="devex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7"/></svg><span>DevEx</span></a></nav>
+  <nav aria-label="Tools"><a href="#orders" data-v="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Orders</span></a><a href="#timer" data-v="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg><span>Timer</span></a><a href="#devex" data-v="devex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7"/></svg><span>DevEx</span></a><a href="#calendar" data-v="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span>Calendar</span></a></nav>
   <div class="sfoot"><small>Show money in</small><div class="curs" role="group" aria-label="Show money in"><button data-c="USD">$</button><button data-c="TRY">₺</button><button data-c="Robux">R$</button></div></div>
 </aside>
 <div id="mainc">
@@ -322,6 +352,20 @@ dialog h3{margin:0;font-size:22px}
       <div class="log" id="tlog"></div>
     </div>
   </div>
+</div></section>
+
+<section id="calendar" hidden><div class="wrap">
+  <div class="btop">
+    <h1 id="calt">Calendar</h1>
+    <div class="wkn"><button type="button" id="calp" aria-label="Previous month">‹</button><button type="button" id="caln0">Today</button><button type="button" id="caln" aria-label="Next month">›</button></div>
+    <button class="cta" id="caladd" type="button">+ New order</button>
+  </div>
+  <div class="cal">
+    <div class="cdh"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    <div id="calg"></div>
+  </div>
+  <p class="mu sm" style="margin:10px 0 22px">Each order is outlined from its order date to its deadline (⚑). Red means it is late. Tap one to edit it.</p>
+  <div class="card"><h2>Upcoming deadlines</h2><div id="dlist"></div></div>
 </div></section>
 
 <section id="devex" hidden><div class="wrap">
@@ -563,7 +607,7 @@ $('#months').addEventListener('click',e=>{const j=e.target.closest('[data-jump]'
   const v=e.target.closest('[data-view]');if(v){const o=O[v.dataset.view];if(o.imgs?.length)openViewer(o,0);else openDlg(o)}});
 $('#months').addEventListener('keydown',e=>{const j=e.target.closest('[data-jump]');if(j&&(e.key==='Enter'||e.key===' ')){e.preventDefault();j.click()}});
 $('#months').addEventListener('change',e=>{const s=e.target.closest('[data-move]');if(s){const o=O[s.dataset.move];if(o)mut(o,c=>{c.status=s.value})}});
-function renderAll(){kpis();renderBoard();renderTimer();renderSide();$('#ldot').classList.toggle('on',!!running())}
+function renderAll(){kpis();renderBoard();renderTimer();renderSide();renderCal();$('#ldot').classList.toggle('on',!!running())}
 function renderSide(){
   const act=Object.values(O).filter(o=>o.status==='doing'||o.status==='review'||o.run).sort((a,b)=>(b.run?1:0)-(a.run?1:0)||(a.due||'9999').localeCompare(b.due||'9999'));
   $('#wol').innerHTML=act.length?act.map(o=>{const r=rateOf(o),pU=toUSD(o.price,o.cur),rU=toUSD(r.v,r.c),bud=pU>0&&rU>0?pU/rU*3600:0,s=secsOf(o),pct=bud?s/bud*100:0;
@@ -730,6 +774,40 @@ $('#xtry').onchange=e=>{const v=parseFloat(e.target.value);if(v>0){S.try=v;saveS
 ['xamt','xmk','nv','nc','nmk'].forEach(id=>$('#'+id).addEventListener('input',conv));
 $('#xres').onclick=async e=>{const b=e.target.closest('[data-cp]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}catch(x){b.textContent='Select it'}};
 
+/* calendar */
+let CM=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)})();
+const dayMs=864e5,d0=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
+function startOf(o){return o.date?pd(o.date):d0(new Date(o.created||now()))}
+function renderCal(){
+  if($('#calendar').hidden)return;
+  $('#calt').textContent=CM.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const first=new Date(CM),gs=new Date(first);gs.setDate(1-((first.getDay()+6)%7));
+  const last=new Date(CM.getFullYear(),CM.getMonth()+1,0),ge=new Date(last);ge.setDate(last.getDate()+(6-((last.getDay()+6)%7)));
+  const T=d0(new Date()).getTime(),ord=Object.values(O).filter(o=>o.due);
+  let html='';
+  for(let w=new Date(gs);w<=ge;w.setDate(w.getDate()+7)){
+    const ws=new Date(w),we=new Date(w);we.setDate(we.getDate()+6);
+    let bg='',dn='';
+    for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(ws.getDate()+i);const out=d.getMonth()!==CM.getMonth(),td=d.getTime()===T;
+      bg+=`<i class="${out?'out':''}${td?' today':''}"></i>`;dn+=`<span class="cdn${out?' out':''}${td?' today':''}" style="grid-column:${i+1}"><b>${d.getDate()}</b></span>`}
+    const evs=ord.map(o=>{let a=startOf(o),b=pd(o.due);if(b<a)[a,b]=[b,a];return{o,a,b}}).filter(x=>x.b>=ws&&x.a<=we).sort((x,y)=>x.a-y.a||(y.b-y.a)-(x.b-x.a));
+    const bars=evs.map(({o,a,b})=>{const s=a<ws?ws:a,e=b>we?we:b,c1=Math.round((s-ws)/dayMs)+1,c2=Math.round((e-ws)/dayMs)+2;
+      const col=(COLS.find(x=>x.k===(o.status||'todo'))||COLS[0]).c,late=o.status!=='done'&&pd(o.due).getTime()<T,end=b<=we;
+      return `<button type="button" class="ev${a<ws?' cl':''}${b>we?' cr':''}${o.status==='done'?' done':''}${late?' late':''}" style="grid-column:${c1}/${c2};--c:${late?'#ef4444':col}" data-edit="${esc(o.id)}" title="${esc(o.title)}${o.client?' · '+esc(o.client):''} · due ${esc(pd(o.due).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}"><span>${esc(o.title)}${o.client&&c2-c1>2?' · '+esc(o.client):''}</span>${end?'<em>⚑</em>':''}</button>`}).join('');
+    html+=`<div class="cwk"><div class="cbg">${bg}</div>${dn}${bars}</div>`;
+  }
+  $('#calg').innerHTML=html;
+  const up=Object.values(O).filter(o=>o.due&&o.status!=='done').sort((a,b)=>a.due.localeCompare(b.due));
+  $('#dlist').innerHTML=up.length?up.map(o=>{const dd=Math.round((pd(o.due).getTime()-T)/dayMs),cls=dd<0?'late':dd<=2?'soon':'',txt=dd<0?`${-dd} day${dd===-1?'':'s'} late`:dd===0?'Due today':dd===1?'Tomorrow':`${dd} days left`;
+    return `<div class="dl" data-edit="${esc(o.id)}" role="button" tabindex="0"><div><b>${esc(o.title)}</b><small>${esc(o.client||'No client')} · ${esc(startOf(o).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))} → ${esc(pd(o.due).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))}</small></div><div class="dd"><b class="${cls}">${txt}</b></div></div>`}).join(''):'<p class="mu sm" style="margin:0">No open orders with a deadline. Add a due date to an order to see it here.</p>';
+}
+$('#calp').onclick=()=>{CM=new Date(CM.getFullYear(),CM.getMonth()-1,1);renderCal()};
+$('#caln').onclick=()=>{CM=new Date(CM.getFullYear(),CM.getMonth()+1,1);renderCal()};
+$('#caln0').onclick=()=>{const d=new Date();CM=new Date(d.getFullYear(),d.getMonth(),1);renderCal()};
+$('#caladd').onclick=()=>openDlg(null);
+for(const id of ['#calg','#dlist']){$(id).addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b&&O[b.dataset.edit])openDlg(O[b.dataset.edit])});
+  $(id).addEventListener('keydown',e=>{const b=e.target.closest('.dl');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();b.click()}})}
+
 /* revolut */
 let RVTXT='';
 const m2=(v,c)=>{const n=(+v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});return c==='USD'?'$'+n:c==='EUR'?n+' €':n+' ₺'};
@@ -760,9 +838,9 @@ $('#rvcopy').onclick=async()=>{try{await navigator.clipboard.writeText(RVTXT);$(
 /* currency + views */
 function curUI(){$$('.curs button').forEach(b=>{const on=b.dataset.c===CUR;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 $('.curs').onclick=e=>{const b=e.target.closest('button');if(!b)return;CUR=b.dataset.c;store('oz-cur',CUR);curUI();renderAll()};
-function route(){const v=['orders','timer','devex'].includes(location.hash.slice(1))?location.hash.slice(1):'orders';
-  ['orders','timer','devex'].forEach(k=>{$('#'+k).hidden=k!==v});$$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
-  if(v==='timer'){renderTimer();renderLog()}if(v==='devex'){conv();rv()}}
+function route(){const v=['orders','timer','devex','calendar'].includes(location.hash.slice(1))?location.hash.slice(1):'orders';
+  ['orders','timer','devex','calendar'].forEach(k=>{$('#'+k).hidden=k!==v});$$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  if(v==='timer'){renderTimer();renderLog()}if(v==='devex'){conv();rv()}if(v==='calendar')renderCal()}
 addEventListener('hashchange',route);
 $('#right').hidden=false;
 addEventListener('hashchange',()=>{$('#right').style.display=location.hash&&location.hash!=='#orders'?'none':''});if(location.hash&&location.hash!=='#orders')$('#right').style.display='none';
