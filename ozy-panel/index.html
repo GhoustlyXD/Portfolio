@@ -138,10 +138,14 @@ section[hidden]{display:none}
 
 /* model lists */
 .iedit{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
-.iedit li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.iedit li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto auto;gap:6px;align-items:center;border-radius:8px}
+.iedit .hdl{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mu);font-size:18px;line-height:1;padding:8px 2px}
+.iedit .hdl:hover{color:var(--acc2)}
+.iedit li.drg{background:rgba(124,58,237,.18);box-shadow:0 0 0 1px var(--acc)}.iedit li.drg .hdl{cursor:grabbing;color:var(--acc2)}
+.iedit li button:disabled{opacity:.3}
 .iedit li input[type=checkbox]{width:20px;height:20px;min-height:20px;accent-color:var(--acc)}
 .iedit li input[type=text]{min-height:38px;padding:6px 10px}
-.iedit li button{min-height:38px;width:38px;padding:0}
+.iedit li button{min-height:38px;width:34px;padding:0}
 .iedit li.done input[type=text]{text-decoration:line-through;color:var(--mu)}
 .ml{grid-column:1/-1;border-top:1px solid var(--ln);padding-top:8px;margin-top:2px}
 .ml summary{cursor:pointer;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink2);list-style:none;min-height:32px}
@@ -586,7 +590,7 @@ function mlist(o){const it=o.items||[];if(!it.length)return '';const d=it.filter
   return `<details class="ml" data-ml="${esc(o.id)}"${OPENML.has(o.id)?' open':''}><summary><b>${it.length} model${it.length>1?'s':''}</b><span class="mu">${d}/${it.length} done</span><span class="mbar2"><span style="width:${(d/it.length*100).toFixed(1)}%"></span></span></summary><ul>${it.map(x=>`<li class="${x.d?'done':''}"><label><input type="checkbox" data-oi="${esc(o.id)}" data-ii="${esc(x.id)}"${x.d?' checked':''}><span>${esc(x.n)}</span></label>${itSecs(o,x)>=60?`<small>${fh(itSecs(o,x))}</small>`:''}</li>`).join('')}</ul></details>`}
 let draftItems=[];
 const iid=()=>'i'+now().toString(36)+Math.random().toString(36).slice(2,6);
-function drawItems(){$('#o_items').innerHTML=draftItems.map((x,i)=>`<li class="${x.d?'done':''}"><input type="checkbox" data-di="${i}"${x.d?' checked':''} aria-label="Done"><input type="text" data-dn="${i}" value="${esc(x.n)}" aria-label="Model name"><button type="button" data-dr="${i}" aria-label="Remove model">✕</button></li>`).join('');
+function drawItems(){$('#o_items').innerHTML=draftItems.map((x,i)=>`<li class="${x.d?'done':''}" data-li="${i}"><span class="hdl" data-dh="${i}" title="Drag to reorder">⠿</span><input type="checkbox" data-di="${i}"${x.d?' checked':''} aria-label="Done"><input type="text" data-dn="${i}" value="${esc(x.n)}" aria-label="Model name"><button type="button" data-du="${i}" aria-label="Move up"${i?'':' disabled'}>↑</button><button type="button" data-dd="${i}" aria-label="Move down"${i<draftItems.length-1?'':' disabled'}>↓</button><button type="button" data-dr="${i}" aria-label="Remove model">✕</button></li>`).join('');
   const d=draftItems.filter(x=>x.d).length;$('#o_itemc').textContent=draftItems.length?`(${d}/${draftItems.length} done)`:''}
 function addItems(txt){const ls=String(txt).split(/\r?\n|;/).map(x=>x.replace(/^\s*[-•*\d.)]+\s*/,'').trim()).filter(Boolean);ls.forEach(n=>draftItems.push({id:iid(),n,d:false}));drawItems()}
 $('#o_itemadd').onclick=()=>{addItems($('#o_itemin').value);$('#o_itemin').value='';$('#o_itemin').focus()};
@@ -594,7 +598,18 @@ $('#o_itemin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefau
 $('#o_itemin').addEventListener('paste',e=>{const t=e.clipboardData?.getData('text')||'';if(/\n/.test(t.trim())){e.preventDefault();addItems(t)}});
 $('#o_items').addEventListener('change',e=>{const c=e.target.closest('[data-di]');if(c){draftItems[+c.dataset.di].d=c.checked;drawItems()}});
 $('#o_items').addEventListener('input',e=>{const t=e.target.closest('[data-dn]');if(t)draftItems[+t.dataset.dn].n=t.value});
-$('#o_items').addEventListener('click',e=>{const b=e.target.closest('[data-dr]');if(b){draftItems.splice(+b.dataset.dr,1);drawItems()}});
+$('#o_items').addEventListener('click',e=>{const b=e.target.closest('[data-dr]');if(b){draftItems.splice(+b.dataset.dr,1);drawItems();return}
+  const mv=(i,j)=>{if(j<0||j>=draftItems.length)return;[draftItems[i],draftItems[j]]=[draftItems[j],draftItems[i]];drawItems();$(`#o_items [data-${j<i?'du':'dd'}="${j}"]`)?.focus()};
+  const u=e.target.closest('[data-du]');if(u){mv(+u.dataset.du,+u.dataset.du-1);return}
+  const d=e.target.closest('[data-dd]');if(d)mv(+d.dataset.dd,+d.dataset.dd+1)});
+let DRG=null;
+$('#o_items').addEventListener('pointerdown',e=>{const h=e.target.closest('[data-dh]');if(!h)return;e.preventDefault();DRG=h.closest('li');DRG.classList.add('drg');try{h.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener('pointermove',e=>{if(!DRG)return;e.preventDefault();const L=$('#o_items');let m=true;
+  while(m){m=false;const pv=DRG.previousElementSibling,nx=DRG.nextElementSibling;
+    if(pv){const r=pv.getBoundingClientRect();if(e.clientY<r.top+r.height/2){L.insertBefore(pv,DRG.nextSibling);m=true;continue}}
+    if(nx){const r=nx.getBoundingClientRect();if(e.clientY>r.top+r.height/2){L.insertBefore(nx,DRG);m=true}}}},{passive:false});
+const endDrag=()=>{if(!DRG)return;DRG=null;const ord=$$('#o_items li').map(li=>+li.dataset.li);draftItems=ord.map(i=>draftItems[i]);drawItems()};
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
 function onItemToggle(e){const c=e.target.closest('[data-oi]');if(!c)return;const o=O[c.dataset.oi];if(!o)return;OPENML.add(o.id);mut(o,x=>{const it=(x.items||[]).find(y=>y.id===c.dataset.ii);if(it)it.d=c.checked})}
 function onMlToggle(e){const d=e.target.closest?.('[data-ml]');if(!d)return;if(d.open)OPENML.add(d.dataset.ml);else OPENML.delete(d.dataset.ml)}
 function card(o){
