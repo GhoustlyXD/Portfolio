@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ozy Tools</title>
-<meta name="claude:search" content="A freelance 3D artist's work panel with three tools: an order board of cards with reference images, client, price, due date and status columns you drag between; a stopwatch that bills by the hour and shows money earned live in dollars, Turkish lira and Robux; and a DevEx converter between Robux, US dollars and Turkish lira with the marketplace fee, plus a payout breakdown from a PayPal dollar payment to euros, a percentage cut and Turkish lira by Revolut. Black theme with purple accents, a collapsible left sidebar and a right column of in-progress orders, in the style of a 3D artist portfolio. Orders can be seen as a vertical list grouped by month with what was earned each month and a monthly bar chart, or as a board. Similar to a Kanban board, a time tracker and a currency calculator.">
+<meta name="claude:search" content="A freelance 3D artist's work panel with three tools: an order board of cards with reference images, client, price, due date and status columns you drag between; a stopwatch that bills by the hour and shows money earned live in dollars, Turkish lira and Robux; and a DevEx converter between Robux, US dollars and Turkish lira with the marketplace fee, plus a payout breakdown from a PayPal dollar or euro payment to euros, a percentage cut and Turkish lira by Revolut. Black theme with purple accents, a collapsible left sidebar and a right column of in-progress orders, in the style of a 3D artist portfolio. Orders can be seen as a vertical list grouped by month with what was earned each month and a monthly bar chart, or as a board. Similar to a Kanban board, a time tracker and a currency calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -348,13 +348,13 @@ dialog h3{margin:0;font-size:22px}
   </div>
   <div class="rv">
     <div class="card">
-      <h2>Ghoustly → Revolut<small>Client pays in dollars by PayPal; Ghoustly converts to euros, keeps its cut and sends the rest to Ozy in Turkish lira through Revolut.</small></h2>
-      <label class="f" for="rvamt">Client pays (USD, PayPal)</label>
-      <input id="rvamt" type="number" min="0" step="any" value="100">
+      <h2>Ghoustly → Revolut<small>Client pays in dollars or euros by PayPal; Ghoustly converts to euros, keeps its cut and sends the rest to Ozy in Turkish lira through Revolut.</small></h2>
+      <label class="f" for="rvamt">Client pays by PayPal</label>
+      <div class="ratebox" style="grid-template-columns:minmax(0,1fr) auto"><input id="rvamt" type="number" min="0" step="any" value="100"><div class="pills" id="rvcur" role="group" aria-label="Currency the client pays in" style="flex-wrap:nowrap;align-items:center"><button type="button" data-c="USD">$ USD</button><button type="button" data-c="EUR">€ EUR</button></div></div>
       <div class="rvf">
         <div><label class="f" for="rvpp">PayPal fee %</label><input id="rvpp" type="number" min="0" step="0.01"></div>
-        <div><label class="f" for="rvfix">PayPal fixed fee ($)</label><input id="rvfix" type="number" min="0" step="0.01"></div>
-        <div><label class="f" for="rveur">1 USD in EUR</label><input id="rveur" type="number" min="0" step="0.0001"></div>
+        <div><label class="f" for="rvfix" id="rvfixl">PayPal fixed fee ($)</label><input id="rvfix" type="number" min="0" step="0.01"></div>
+        <div id="rveurw"><label class="f" for="rveur">1 USD in EUR</label><input id="rveur" type="number" min="0" step="0.0001"></div>
         <div><label class="f" for="rvcut">Ghoustly cut %</label><input id="rvcut" type="number" min="0" max="100" step="0.5"></div>
         <div class="full"><label class="f" for="rvtry">1 EUR in TRY (Revolut, bank transfer)</label><input id="rvtry" type="number" min="0" step="0.01"></div>
       </div>
@@ -426,7 +426,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLS=[{k:'todo',n:'To do',c:'#5f5878'},{k:'doing',n:'In progress',c:'#8b5cf6'},{k:'review',n:'Client review',c:'#d946ef'},{k:'done',n:'Delivered',c:'#22c55e'}];
 const now=()=>Date.now();
-let O={},S={rate:15,ratec:'USD',try:51.1,devex:0.0038,rvpp:5.4,rvfix:0.3,rveur:0.927,rvcut:5,rvtry:55.15},db=null,assets=null,local=false,sel=null,CUR='USD',editing=null,draftImgs=[],undo=[];
+let O={},S={rate:15,ratec:'USD',try:51.1,devex:0.0038,rvpp:5.4,rvfix:0.3,rvfixe:0.35,rvc:'USD',rveur:0.927,rvcut:5,rvtry:55.15},db=null,assets=null,local=false,sel=null,CUR='USD',editing=null,draftImgs=[],undo=[];
 try{CUR=localStorage.getItem('oz-cur')||'USD';sel=localStorage.getItem('oz-sel')}catch(e){}
 const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 
@@ -732,16 +732,22 @@ $('#xres').onclick=async e=>{const b=e.target.closest('[data-cp]');if(!b)return;
 let RVTXT='';
 const m2=(v,c)=>{const n=(+v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});return c==='USD'?'$'+n:c==='EUR'?n+' €':n+' ₺'};
 function rv(){
-  const ids=['rvpp','rvfix','rveur','rvcut','rvtry'];ids.forEach(k=>{const e=$('#'+k);if(document.activeElement!==e)e.value=S[k]??''});
-  const g=Math.max(0,parseFloat($('#rvamt').value)||0),fee=g>0?g*(+S.rvpp||0)/100+(+S.rvfix||0):0,net=Math.max(0,g-fee),eur=net*(+S.rveur||0),cut=eur*(+S.rvcut||0)/100,rest=eur-cut,tl=rest*(+S.rvtry||0);
-  const st=[['1','Client pays by PayPal','',m2(g,'USD'),''],['−','PayPal fee',`${S.rvpp}% + $${S.rvfix}`,'−'+m2(fee,'USD'),'minus'],['2','Left in PayPal','',m2(net,'USD'),''],
-    ['3','Converted to euros',`× ${S.rveur} € per $`,m2(eur,'EUR'),''],['−',`Ghoustly keeps ${S.rvcut}%`,'',m2(cut,'EUR'),'cut'],['4','Euros for Ozy','',m2(rest,'EUR'),''],
-    ['₺','Ozy receives by Revolut',`× ${S.rvtry} ₺ per €`,m2(tl,'TRY'),'end']];
+  const E=S.rvc==='EUR',fk=E?'rvfixe':'rvfix',C=E?'EUR':'USD';
+  $$('#rvcur button').forEach(b=>b.classList.toggle('on',b.dataset.c===C));
+  $('#rvfixl').textContent=`PayPal fixed fee (${E?'€':'$'})`;$('#rveurw').hidden=E;
+  ['rvpp','rveur','rvcut','rvtry'].forEach(k=>{const e=$('#'+k);if(document.activeElement!==e)e.value=S[k]??''});
+  {const e=$('#rvfix');if(document.activeElement!==e)e.value=S[fk]??''}
+  const fx=+S[fk]||0,g=Math.max(0,parseFloat($('#rvamt').value)||0),fee=g>0?g*(+S.rvpp||0)/100+fx:0,net=Math.max(0,g-fee),eur=E?net:net*(+S.rveur||0),cut=eur*(+S.rvcut||0)/100,rest=eur-cut,tl=rest*(+S.rvtry||0);
+  const sym=E?'€':'$',st=[['1','Client pays by PayPal','',m2(g,C),''],['−','PayPal fee',`${S.rvpp}% + ${E?fx+' €':'$'+fx}`,'−'+m2(fee,C),'minus'],['2','Left in PayPal','',m2(net,C),'']];
+  if(!E)st.push(['3','Converted to euros',`× ${S.rveur} € per $`,m2(eur,'EUR'),'']);
+  st.push(['−',`Ghoustly keeps ${S.rvcut}%`,'',m2(cut,'EUR'),'cut'],[E?'3':'4','Euros for Ozy','',m2(rest,'EUR'),''],['₺','Ozy receives by Revolut',`× ${S.rvtry} ₺ per €`,m2(tl,'TRY'),'end']);
   $('#rvflow').innerHTML=st.map(([i,a,sub,b,c])=>`<div class="fs ${c}"><i>${i}</i><span>${esc(a)}${sub?`<small>${esc(sub)}</small>`:''}</span><b>${esc(b)}</b></div>`).join('');
-  RVTXT=`Payment breakdown\nClient paid: ${m2(g,'USD')}\nPayPal fee (${S.rvpp}% + $${S.rvfix}): -${m2(fee,'USD')}\nNet: ${m2(net,'USD')}\nIn euros (x${S.rveur}): ${m2(eur,'EUR')}\nGhoustly ${S.rvcut}%: -${m2(cut,'EUR')}\nYour part: ${m2(rest,'EUR')}\nSent by Revolut (x${S.rvtry}): ${m2(tl,'TRY')}`;
+  RVTXT=`Payment breakdown\nClient paid: ${m2(g,C)}\nPayPal fee (${S.rvpp}% + ${E?fx+' €':'$'+fx}): -${m2(fee,C)}\nNet: ${m2(net,C)}\n`+(E?'':`In euros (x${S.rveur}): ${m2(eur,'EUR')}\n`)+`Ghoustly ${S.rvcut}%: -${m2(cut,'EUR')}\nYour part: ${m2(rest,'EUR')}\nSent by Revolut (x${S.rvtry}): ${m2(tl,'TRY')}`;
 }
-['rvpp','rvfix','rveur','rvcut','rvtry'].forEach(k=>$('#'+k).addEventListener('change',e=>{const v=parseFloat(e.target.value);if(v>=0){S[k]=v;saveS()}rv()}));
-['rvpp','rvfix','rveur','rvcut','rvtry'].forEach(k=>$('#'+k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>=0)S[k]=v;rv()}));
+const rvk=k=>k==='rvfix'&&S.rvc==='EUR'?'rvfixe':k;
+['rvpp','rvfix','rveur','rvcut','rvtry'].forEach(k=>$('#'+k).addEventListener('change',e=>{const v=parseFloat(e.target.value);if(v>=0){S[rvk(k)]=v;saveS()}rv()}));
+['rvpp','rvfix','rveur','rvcut','rvtry'].forEach(k=>$('#'+k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>=0)S[rvk(k)]=v;rv()}));
+$('#rvcur').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;S.rvc=b.dataset.c;saveS();rv()};
 $('#rvamt').addEventListener('input',rv);
 $('#rvcopy').onclick=async()=>{try{await navigator.clipboard.writeText(RVTXT);$('#rvmsg').textContent='Copied: paste it in your chat with Ozy.'}catch(e){$('#rvmsg').textContent='Could not copy.'}setTimeout(()=>$('#rvmsg').textContent='',3000)};
 
