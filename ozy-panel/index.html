@@ -208,6 +208,32 @@ section[hidden]{display:none}
 .fs.end{border-top:1px solid var(--acc);margin-top:4px}
 .fs.end b{font-size:clamp(28px,4vw,38px);color:var(--ok)}
 .rvx{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+/* pending from Ghoustly */
+.owe{margin-top:16px}
+.owe .oh{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.owe .oh h2{margin:0;flex:1 1 300px}
+.owe h2 small{display:block;font-size:14px;font-weight:400;color:var(--mu);margin-top:4px;max-width:560px}
+@media(max-width:560px){.owe .ot{text-align:left!important}}
+.owe .ot{text-align:right}.owe .ot b{display:block;font-size:30px;font-weight:700;letter-spacing:-.02em;color:var(--warn);font-variant-numeric:tabular-nums}.owe .ot b.zero{color:var(--ok)}
+.owe .ot small{color:var(--mu);font-size:13.5px}
+.oadd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin:16px 0 6px}
+@media(max-width:700px){.oadd{grid-template-columns:minmax(0,1fr)}}
+.oi{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
+.oi b{font-weight:600}.oi small{display:block;color:var(--mu);font-size:13px;margin-top:2px}
+.oi .amt{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.oi .amt small{text-align:right}
+.oi button{min-height:36px;padding:0 12px}
+.oi button.ok{border-color:color-mix(in srgb,var(--ok) 60%,transparent);color:var(--ok)}
+.oi button.arm{background:var(--red);color:#fff;border-color:transparent}
+@media(max-width:560px){.oi{grid-template-columns:minmax(0,1fr) auto}.oi .amt{grid-column:2;grid-row:1}.oi button.ok{grid-column:1}}
+.owe details{margin-top:12px}.owe summary{cursor:pointer;color:var(--mu);font-size:14px;padding:6px 0}
+.owe details .oi{opacity:.75}
+.owe .od{color:var(--ok)}
+nav a{position:relative}
+.nb{position:absolute;top:3px;left:26px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--warn);color:#111;font-size:10.5px;font-weight:700;line-height:17px;text-align:center}
+.nb[hidden]{display:none}
+#owr b{display:block;font-size:26px;font-weight:700;color:var(--warn);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#owr a{color:var(--acc2);font-size:14px}
 
 /* months */
 .vt{display:flex;border:1px solid #3a3250;border-radius:8px;padding:3px;gap:2px}
@@ -343,7 +369,7 @@ dialog h3{margin:0;font-size:22px}
 <div class="app">
 <aside id="side">
   <div class="prof"><div class="av">OZ<i id="ldot"></i></div><div class="pn"><b>Ozy</b><small>3D Artist · Orders panel</small></div></div>
-  <nav aria-label="Tools"><a href="#orders" data-v="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Orders</span></a><a href="#timer" data-v="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg><span>Timer</span></a><a href="#devex" data-v="devex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7"/></svg><span>DevEx</span></a><a href="#calendar" data-v="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span>Calendar</span></a></nav>
+  <nav aria-label="Tools"><a href="#orders" data-v="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Orders</span></a><a href="#timer" data-v="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg><span>Timer</span></a><a href="#devex" data-v="devex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7"/></svg><span>DevEx</span><b class="nb" id="owb" hidden></b></a><a href="#calendar" data-v="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span>Calendar</span></a></nav>
   <div class="sfoot"><small>Show money in</small><div class="curs" role="group" aria-label="Show money in"><button data-c="USD">$</button><button data-c="TRY">₺</button><button data-c="Robux">R$</button></div></div>
 </aside>
 <div id="mainc">
@@ -449,11 +475,18 @@ dialog h3{margin:0;font-size:22px}
       <div class="rvx"><button type="button" id="rvcopy">Copy breakdown for Ozy</button><span class="mu sm" id="rvmsg"></span></div>
     </div>
   </div>
+  <div class="card owe" id="owc">
+    <div class="oh"><h2>Pending from Ghoustly<small>What Ghoustly still has to send Ozy by Revolut. Add the amount above as a reminder, then mark it paid when it arrives.</small></h2><div class="ot"><b id="owt">0 ₺</b><small id="ows"></small></div></div>
+    <div class="oadd"><select id="owo" aria-label="For which order"></select><input id="own" type="text" maxlength="80" placeholder="Note (optional)" aria-label="Note"><button type="button" class="cta" id="owadd">Add to pending</button></div>
+    <p class="mu sm" id="owmsg" style="margin:0 0 4px"></p>
+    <div id="owl"></div>
+  </div>
 </div></section>
 </main>
 </div>
 <aside id="right">
   <div class="card"><h2>Timer</h2><div class="mt"><b id="rclk">0:00:00</b><button type="button" id="rgo" aria-label="Start or pause">▶</button></div><p class="mu sm" id="rsub" style="margin:6px 0 0"></p></div>
+  <div class="card" id="owr" hidden><h2>Ghoustly owes you</h2><b id="owrt"></b><p class="mu sm" id="owrs" style="margin:4px 0 8px"></p><a href="#devex" id="owra">See pending payments →</a></div>
   <div class="card"><h2 style="display:flex;align-items:center;gap:8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Currently Working On</h2><div id="wol"></div><p class="mu" id="wof" style="font-size:13px;text-align:center;margin:12px 0 0"></p></div>
   <div class="card"><h2>Clients</h2><div id="cll"></div></div>
 </aside>
@@ -515,7 +548,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLS=[{k:'todo',n:'To do',c:'#5f5878'},{k:'doing',n:'In progress',c:'#8b5cf6'},{k:'review',n:'Client review',c:'#d946ef'},{k:'done',n:'Delivered',c:'#22c55e'}];
 const now=()=>Date.now();
-let O={},S={rate:15,ratec:'USD',try:51.1,devex:0.0038,rvpp:5.4,rvfix:0.3,rvfixe:0.35,rvc:'USD',rvsrc:'paypal',rveur:0.927,rvcut:5,rvtry:55.15},db=null,assets=null,local=false,sel=null,CUR='USD',editing=null,draftImgs=[],undo=[];
+let W={},RVV=null,O={},S={rate:15,ratec:'USD',try:51.1,devex:0.0038,rvpp:5.4,rvfix:0.3,rvfixe:0.35,rvc:'USD',rvsrc:'paypal',rveur:0.927,rvcut:5,rvtry:55.15},db=null,assets=null,local=false,sel=null,CUR='USD',editing=null,draftImgs=[],undo=[];
 try{CUR=localStorage.getItem('oz-cur')||'USD';sel=localStorage.getItem('oz-sel')}catch(e){}
 const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 
@@ -551,6 +584,11 @@ function drop(id){
   if(local){store('oz-orders',JSON.stringify(O));return}
   q[id]=(q[id]||Promise.resolve()).then(()=>db.doc('orders/'+id).delete()).catch(e=>hint('Could not delete: '+(e.message||e.code)));
 }
+const wq={};
+function saveOw(x){W[x.id]=x;if(local){store('oz-owed',JSON.stringify(W));return}
+  const {id,...body}=x;const data=JSON.parse(JSON.stringify(body));wq[id]=(wq[id]||Promise.resolve()).then(()=>db.doc('owed/'+id).set(data)).catch(e=>hint('Could not save: '+(e.message||e.code)))}
+function dropOw(id){delete W[id];if(local){store('oz-owed',JSON.stringify(W));return}
+  wq[id]=(wq[id]||Promise.resolve()).then(()=>db.doc('owed/'+id).delete()).catch(e=>hint('Could not delete: '+(e.message||e.code)))}
 let sq=Promise.resolve();
 function saveS(){
   if(local){store('oz-settings',JSON.stringify(S));return}
@@ -679,7 +717,7 @@ $('#months').addEventListener('click',e=>{const j=e.target.closest('[data-jump]'
   const v=e.target.closest('[data-view]');if(v){const o=O[v.dataset.view];if(o.imgs?.length)openViewer(o,0);else openDlg(o)}});
 $('#months').addEventListener('keydown',e=>{const j=e.target.closest('[data-jump]');if(j&&(e.key==='Enter'||e.key===' ')){e.preventDefault();j.click()}});
 $('#months').addEventListener('change',e=>{const s=e.target.closest('[data-move]');if(s){const o=O[s.dataset.move];if(o)mut(o,c=>{c.status=s.value})}});
-function renderAll(){kpis();renderBoard();renderTimer();renderSide();renderCal();$('#ldot').classList.toggle('on',!!running())}
+function renderAll(){kpis();renderBoard();renderTimer();renderSide();renderCal();renderOwe();$('#ldot').classList.toggle('on',!!running())}
 function renderSide(){
   const act=Object.values(O).filter(o=>o.status==='doing'||o.status==='review'||o.run).sort((a,b)=>(b.run?1:0)-(a.run?1:0)||(a.due||'9999').localeCompare(b.due||'9999'));
   $('#wol').innerHTML=act.length?act.map(o=>{const r=rateOf(o),pU=toUSD(o.price,o.cur),rU=toUSD(r.v,r.c),bud=pU>0&&rU>0?pU/rU*3600:0,s=secsOf(o),pct=bud?s/bud*100:0;
@@ -926,6 +964,7 @@ function rv(){
   if(!E)st.push([String(n0+1),'Converted to euros',`× ${S.rveur} € per $`,m2(eur,'EUR'),'']);
   st.push(['−',`Ghoustly keeps ${S.rvcut}%`,'',m2(cut,'EUR'),'cut'],[String(n0+(E?1:2)),'Euros for Ozy','',m2(rest,'EUR'),''],['₺','Ozy receives by Revolut',`× ${S.rvtry} ₺ per €`,m2(tl,'TRY'),'end']);
   $('#rvflow').innerHTML=st.map(([i,a,sub,b,c])=>`<div class="fs ${c}"><i>${i}</i><span>${esc(a)}${sub?`<small>${esc(sub)}</small>`:''}</span><b>${esc(b)}</b></div>`).join('');
+  RVV={g,C,D,eur:rest,tl};$('#owadd').textContent=tl>0?`Add ${m2(tl,'TRY')} to pending`:'Add to pending';$('#owadd').disabled=!(tl>0);
   RVTXT=`Payment breakdown\n`+(D?`Amount: ${m2(g,C)} (no PayPal fee)\n`:`Client paid: ${m2(g,C)}\nPayPal fee (${S.rvpp}% + ${E?fx+' €':'$'+fx}): -${m2(fee,C)}\nNet: ${m2(net,C)}\n`)+(E?'':`In euros (x${S.rveur}): ${m2(eur,'EUR')}\n`)+`Ghoustly ${S.rvcut}%: -${m2(cut,'EUR')}\nYour part: ${m2(rest,'EUR')}\nSent by Revolut (x${S.rvtry}): ${m2(tl,'TRY')}`;
 }
 const rvk=k=>k==='rvfix'&&S.rvc==='EUR'?'rvfixe':k;
@@ -935,6 +974,36 @@ $('#rvsrc').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.rvsr
 $('#rvcur').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;S.rvc=b.dataset.c;saveS();rv()};
 $('#rvamt').addEventListener('input',rv);
 $('#rvcopy').onclick=async()=>{try{await navigator.clipboard.writeText(RVTXT);$('#rvmsg').textContent='Copied: paste it in your chat with Ozy.'}catch(e){$('#rvmsg').textContent='Could not copy.'}setTimeout(()=>$('#rvmsg').textContent='',3000)};
+
+/* pending from Ghoustly */
+const dd=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+function owRow(x,paid){const o=O[x.oid],t=x.note||o?.title||'Payment';
+  const sub=[dd(x.t),o&&x.note?o.title:'',x.from||'',x.eur?m2(x.eur,'EUR'):''].filter(Boolean).join(' · ');
+  return `<div class="oi"><div><b>${esc(t)}</b><small>${esc(sub)}${paid&&x.paidAt?` · <span class="od">paid ${esc(dd(x.paidAt))}</span>`:''}</small></div><div class="amt"><b>${esc(m2(x.try,'TRY'))}</b></div>`+
+   (paid?`<button type="button" data-ou="${esc(x.id)}">Undo</button>`:`<button type="button" class="ok" data-op="${esc(x.id)}">✓ Paid</button>`)+
+   `<button type="button" data-ox="${esc(x.id)}" aria-label="Delete">✕</button></div>`}
+function renderOwe(){
+  const all=Object.values(W),pen=all.filter(x=>!x.paid).sort((a,b)=>a.t-b.t),pd_=all.filter(x=>x.paid).sort((a,b)=>(b.paidAt||0)-(a.paidAt||0));
+  const tot=pen.reduce((a,x)=>a+(+x.try||0),0),eur=pen.reduce((a,x)=>a+(+x.eur||0),0);
+  $('#owt').textContent=m2(tot,'TRY');$('#owt').classList.toggle('zero',!pen.length);
+  $('#ows').textContent=pen.length?`${pen.length} payment${pen.length>1?'s':''} pending · ${m2(eur,'EUR')}`:'All paid';
+  const os=$('#owo');if(document.activeElement!==os){const v=os.value;const L=Object.values(O).sort((a,b)=>(b.created||0)-(a.created||0));
+    os.innerHTML='<option value="">For order… (optional)</option>'+L.map(o=>`<option value="${esc(o.id)}">${esc(o.title)}${o.client?' · '+esc(o.client):''}</option>`).join('');os.value=O[v]?v:''}
+  $('#owl').innerHTML=(pen.length?pen.map(x=>owRow(x,0)).join(''):'<p class="mu sm" style="margin:8px 0 0">Nothing pending.</p>')+
+    (pd_.length?`<details${OWOPEN?' open':''}><summary>Paid (${pd_.length}) · ${esc(m2(pd_.reduce((a,x)=>a+(+x.try||0),0),'TRY'))}</summary>${pd_.slice(0,30).map(x=>owRow(x,1)).join('')}</details>`:'');
+  const b=$('#owb');b.hidden=!pen.length;b.textContent=pen.length;
+  $('#owr').hidden=!pen.length;if(pen.length){$('#owrt').textContent=m2(tot,'TRY');const d=Math.floor((now()-pen[0].t)/864e5);
+    $('#owrs').textContent=`${pen.length} payment${pen.length>1?'s':''} · ${m2(eur,'EUR')}`+(d>0?` · oldest ${d} day${d>1?'s':''} ago`:'')}
+}
+let OWOPEN=false;
+$('#owl').addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS')OWOPEN=e.target.open},true);
+$('#owadd').onclick=()=>{if(!RVV||!(RVV.tl>0))return;const oid=$('#owo').value;
+  const x={id:'w'+now().toString(36)+Math.random().toString(36).slice(2,6),t:now(),try:Math.round(RVV.tl*100)/100,eur:Math.round(RVV.eur*100)/100,from:`${m2(RVV.g,RVV.C)} ${RVV.D?'from Revolut':'by PayPal'}`,note:$('#own').value.trim(),paid:false};
+  if(oid)x.oid=oid;saveOw(x);$('#own').value='';$('#owo').value='';renderOwe();$('#owmsg').textContent=`Added ${m2(x.try,'TRY')} to pending.`;setTimeout(()=>$('#owmsg').textContent='',3000)};
+$('#owl').addEventListener('click',e=>{
+  const p=e.target.closest('[data-op]');if(p){const x=W[p.dataset.op];if(x){saveOw({...x,paid:true,paidAt:now()});renderOwe()}return}
+  const u=e.target.closest('[data-ou]');if(u){const x=W[u.dataset.ou];if(x){const y={...x,paid:false};delete y.paidAt;saveOw(y);renderOwe()}return}
+  const d=e.target.closest('[data-ox]');if(d){if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='Sure?';setTimeout(()=>{if(d.isConnected){d.classList.remove('arm');d.textContent='✕'}},3000);return}dropOw(d.dataset.ox);renderOwe()}});
 
 /* currency + views */
 function curUI(){$$('.curs button').forEach(b=>{const on=b.dataset.c===CUR;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
@@ -955,7 +1024,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#board',rows()));
 
 /* boot */
 curUI();route();setOV(OV);renderAll();
-function loadLocal(){local=true;try{O=JSON.parse(localStorage.getItem('oz-orders')||'{}');Object.assign(S,JSON.parse(localStorage.getItem('oz-settings')||'{}'))}catch(e){}renderAll();conv();rv()}
+function loadLocal(){local=true;try{O=JSON.parse(localStorage.getItem('oz-orders')||'{}');Object.assign(S,JSON.parse(localStorage.getItem('oz-settings')||'{}'));W=JSON.parse(localStorage.getItem('oz-owed')||'{}')}catch(e){}renderAll();conv();rv()}
 const C=window.claude;
 if(!C?.use)loadLocal();
 else{
@@ -964,6 +1033,7 @@ else{
     db=await C.use('db');
     if(!db){clearTimeout(T);loadLocal();hint('Not signed in: orders are saved only in this browser.');return}
     db.collection('orders').onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(T);hint('')}const n={};s.docs.forEach(d=>{n[d.id]={...d.data(),id:d.id}});O=n;renderAll()},e=>{clearTimeout(T);hint('Could not load orders ('+e.code+').')});
+    db.collection('owed').onSnapshot(s=>{const n={};s.docs.forEach(d=>{n[d.id]={...d.data(),id:d.id}});W=n;renderOwe()},()=>{});
     db.doc('settings/main').onSnapshot(s=>{if(s.exists){Object.assign(S,s.data());renderAll();conv();rv()}},()=>{});
   })();
   (async()=>{assets=await C.use('assets')})();
