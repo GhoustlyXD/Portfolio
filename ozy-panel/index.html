@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ozy Tools</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":[]}</script>
 <meta name="claude:search" content="A freelance 3D artist's work panel with three tools: an order board of cards with reference images, client, price, due date and status columns you drag between; a stopwatch that bills by the hour and shows money earned live in dollars, Turkish lira and Robux; and a DevEx converter between Robux, US dollars and Turkish lira with the marketplace fee, plus a payout breakdown from a PayPal dollar or euro payment to euros, a percentage cut and Turkish lira by Revolut. Black theme with purple accents, a collapsible left sidebar and a right column of in-progress orders, in the style of a 3D artist portfolio. Orders can be seen as a vertical list grouped by month with what was earned each month and a monthly bar chart, or as a board. A calendar outlines each order from its start date to its deadline. Each order can hold a checklist of the models in it. Similar to a Kanban board, a time tracker and a currency calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -138,7 +139,7 @@ section[hidden]{display:none}
 
 /* model lists */
 .iedit{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
-.iedit li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto auto;gap:6px;align-items:center;border-radius:8px}
+.iedit li{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto auto auto;gap:6px;align-items:center;border-radius:8px}
 .iedit .hdl{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--mu);font-size:18px;line-height:1;padding:8px 2px}
 .iedit .hdl:hover{color:var(--acc2)}
 .iedit li.drg{background:rgba(124,58,237,.18);box-shadow:0 0 0 1px var(--acc)}.iedit li.drg .hdl{cursor:grabbing;color:var(--acc2)}
@@ -154,7 +155,7 @@ section[hidden]{display:none}
 .ml[open] summary::before{transform:rotate(90deg)}
 .ml .mbar2{flex:1;max-width:220px;height:6px;border-radius:999px;background:#241f33;overflow:hidden}
 .ml .mbar2 span{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#22c55e)}
-.ml ul{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 14px}
+.ml ul{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 14px}
 .ml li label{display:flex;align-items:center;gap:8px;font-size:14px;min-height:32px;cursor:pointer}
 .ml li input{width:18px;height:18px;min-height:18px;accent-color:var(--acc);flex:none}
 .ml li.done span{text-decoration:line-through;color:var(--mu)}
@@ -314,8 +315,28 @@ dialog h3{margin:0;font-size:22px}
 .mtab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mtab em{font-style:normal;color:var(--mu);text-align:right}.mtab b{text-align:right;min-width:5.5em}
 .mtab .good{color:var(--ok)}.mtab .bad{color:var(--red)}
-.ml li:has(small){display:flex;align-items:center}.ml li:has(small) label{flex:1;min-width:0}
 .ml li small{color:var(--mu);margin-left:auto;font-variant-numeric:tabular-nums;padding-left:8px}
+/* stages */
+.ml li{display:flex;align-items:center;gap:4px 6px;flex-wrap:wrap}.ml li label{flex:1 1 150px;min-width:0}.tk .ml li .stgs{margin-left:26px}.tk .ml li small{margin-left:0;padding-left:26px}
+.stgs{display:inline-flex;gap:3px;flex:none}
+.stg{min-height:24px!important;height:24px;width:24px;padding:0!important;border-radius:6px!important;font-size:11px!important;font-weight:700;border:1px solid var(--ln2)!important;background:transparent!important;color:var(--mu)!important;line-height:1}
+.stg.on{background:var(--sc)!important;border-color:var(--sc)!important;color:#fff!important}
+.stg:hover{border-color:var(--sc)!important}
+.ml li.done .stg.on{opacity:.7}
+.iedit .stgs{gap:4px}.iedit .stg{height:30px;width:30px;min-height:30px!important}
+@media(max-width:560px){.iedit li{grid-template-columns:auto auto minmax(0,1fr) auto auto auto}.iedit .stgs{order:9;grid-column:3/-1;margin-bottom:4px}}
+#tstg[hidden]{display:none}
+#tstg{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+#tstg button{min-height:34px;padding:0 14px;border-radius:999px;font-size:14px}
+#tstg button.on{background:var(--sc,var(--acc));border-color:var(--sc,var(--acc));color:#fff}
+.mtab div{grid-template-columns:minmax(0,1fr) auto auto auto auto!important}
+@media(max-width:560px){.mtab div{grid-template-columns:minmax(0,1fr) auto auto auto!important}.mtab .wc{display:none}}
+.sbr{display:flex;height:8px;border-radius:999px;overflow:hidden;background:#241f33;margin:8px 0 4px}
+.sbr i{display:block;height:100%}
+.slg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mu)}.slg span{display:inline-flex;align-items:center;gap:6px}.slg i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.inst{width:44px;height:40px;min-height:40px!important;padding:0!important;display:grid;place-items:center;border-radius:8px}
+.inst[hidden]{display:none}
+.inst svg{width:18px;height:18px}
 
 #clock{font-weight:700;font-size:clamp(60px,12vw,132px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:22px 0 4px}
 #clock.on{color:var(--acc2)}
@@ -370,7 +391,7 @@ dialog h3{margin:0;font-size:22px}
 <aside id="side">
   <div class="prof"><div class="av">OZ<i id="ldot"></i></div><div class="pn"><b>Ozy</b><small>3D Artist · Orders panel</small></div></div>
   <nav aria-label="Tools"><a href="#orders" data-v="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Orders</span></a><a href="#timer" data-v="timer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg><span>Timer</span></a><a href="#devex" data-v="devex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M21 3l-7 7M8 21H3v-5M3 21l7-7"/></svg><span>DevEx</span><b class="nb" id="owb" hidden></b></a><a href="#calendar" data-v="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span>Calendar</span></a></nav>
-  <div class="sfoot"><small>Show money in</small><div class="curs" role="group" aria-label="Show money in"><button data-c="USD">$</button><button data-c="TRY">₺</button><button data-c="Robux">R$</button></div></div>
+  <div class="sfoot"><button type="button" class="inst" id="inst" hidden title="Install as an app" aria-label="Install as an app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button><small>Show money in</small><div class="curs" role="group" aria-label="Show money in"><button data-c="USD">$</button><button data-c="TRY">₺</button><button data-c="Robux">R$</button></div></div>
 </aside>
 <div id="mainc">
 <div class="wrap" style="padding-top:12px"><p id="hint" hidden></p></div>
@@ -397,6 +418,7 @@ dialog h3{margin:0;font-size:22px}
       <label class="f" for="tsel">Working on</label>
       <select id="tsel"></select>
       <div id="tmw" hidden><label class="f" for="tmsel">Model</label><select id="tmsel"></select></div>
+      <div id="tstg" role="group" aria-label="Stage"></div>
       <div id="clock">0:00:00</div>
       <div id="tsub">Pick an order to start</div>
       <div id="earn">$0</div>
@@ -625,10 +647,10 @@ function kpis(){
 /* board */
 const OPENML=new Set();
 function mlist(o){const it=o.items||[];if(!it.length)return '';const d=it.filter(x=>x.d).length;
-  return `<details class="ml" data-ml="${esc(o.id)}"${OPENML.has(o.id)?' open':''}><summary><b>${it.length} model${it.length>1?'s':''}</b><span class="mu">${d}/${it.length} done</span><span class="mbar2"><span style="width:${(d/it.length*100).toFixed(1)}%"></span></span></summary><ul>${it.map(x=>`<li class="${x.d?'done':''}"><label><input type="checkbox" data-oi="${esc(o.id)}" data-ii="${esc(x.id)}"${x.d?' checked':''}><span>${esc(x.n)}</span></label>${itSecs(o,x)>=60?`<small>${fh(itSecs(o,x))}</small>`:''}</li>`).join('')}</ul></details>`}
+  return `<details class="ml" data-ml="${esc(o.id)}"${OPENML.has(o.id)?' open':''}><summary><b>${it.length} model${it.length>1?'s':''}</b><span class="mu">${d}/${it.length} done</span><span class="mbar2"><span style="width:${(d/it.length*100).toFixed(1)}%"></span></span></summary><ul>${it.map(x=>`<li class="${x.d?'done':''}"><label><input type="checkbox" data-oi="${esc(o.id)}" data-ii="${esc(x.id)}"${x.d?' checked':''}><span>${esc(x.n)}</span></label>${itSecs(o,x)>=60?`<small>${fh(itSecs(o,x))}</small>`:''}${stgBtns(o.id,x)}</li>`).join('')}</ul></details>`}
 let draftItems=[];
 const iid=()=>'i'+now().toString(36)+Math.random().toString(36).slice(2,6);
-function drawItems(){$('#o_items').innerHTML=draftItems.map((x,i)=>`<li class="${x.d?'done':''}" data-li="${i}"><span class="hdl" data-dh="${i}" title="Drag to reorder">⠿</span><input type="checkbox" data-di="${i}"${x.d?' checked':''} aria-label="Done"><input type="text" data-dn="${i}" value="${esc(x.n)}" aria-label="Model name"><button type="button" data-du="${i}" aria-label="Move up"${i?'':' disabled'}>↑</button><button type="button" data-dd="${i}" aria-label="Move down"${i<draftItems.length-1?'':' disabled'}>↓</button><button type="button" data-dr="${i}" aria-label="Remove model">✕</button></li>`).join('');
+function drawItems(){$('#o_items').innerHTML=draftItems.map((x,i)=>`<li class="${x.d?'done':''}" data-li="${i}"><span class="hdl" data-dh="${i}" title="Drag to reorder">⠿</span><input type="checkbox" data-di="${i}"${x.d?' checked':''} aria-label="Done"><input type="text" data-dn="${i}" value="${esc(x.n)}" aria-label="Model name"><span class="stgs">${STG.map(([k,n,c])=>`<button type="button" class="stg${x.st?.[k]?' on':''}" style="--sc:${c}" data-dk="${k}" data-dki="${i}" title="${n}" aria-label="${n}" aria-pressed="${!!x.st?.[k]}">${n[0]}</button>`).join('')}</span><button type="button" data-du="${i}" aria-label="Move up"${i?'':' disabled'}>↑</button><button type="button" data-dd="${i}" aria-label="Move down"${i<draftItems.length-1?'':' disabled'}>↓</button><button type="button" data-dr="${i}" aria-label="Remove model">✕</button></li>`).join('');
   const d=draftItems.filter(x=>x.d).length;$('#o_itemc').textContent=draftItems.length?`(${d}/${draftItems.length} done)`:''}
 function addItems(txt){const ls=String(txt).split(/\r?\n|;/).map(x=>x.replace(/^\s*[-•*\d.)]+\s*/,'').trim()).filter(Boolean);ls.forEach(n=>draftItems.push({id:iid(),n,d:false}));drawItems()}
 $('#o_itemadd').onclick=()=>{addItems($('#o_itemin').value);$('#o_itemin').value='';$('#o_itemin').focus()};
@@ -638,6 +660,7 @@ $('#o_items').addEventListener('change',e=>{const c=e.target.closest('[data-di]'
 $('#o_items').addEventListener('input',e=>{const t=e.target.closest('[data-dn]');if(t)draftItems[+t.dataset.dn].n=t.value});
 $('#o_items').addEventListener('click',e=>{const b=e.target.closest('[data-dr]');if(b){draftItems.splice(+b.dataset.dr,1);drawItems();return}
   const mv=(i,j)=>{if(j<0||j>=draftItems.length)return;[draftItems[i],draftItems[j]]=[draftItems[j],draftItems[i]];drawItems();$(`#o_items [data-${j<i?'du':'dd'}="${j}"]`)?.focus()};
+  const sk=e.target.closest('[data-dk]');if(sk){const x=draftItems[+sk.dataset.dki];setStage(x,sk.dataset.dk,!x.st?.[sk.dataset.dk]);drawItems();return}
   const u=e.target.closest('[data-du]');if(u){mv(+u.dataset.du,+u.dataset.du-1);return}
   const d=e.target.closest('[data-dd]');if(d)mv(+d.dataset.dd,+d.dataset.dd+1)});
 let DRG=null;
@@ -770,7 +793,7 @@ $('#of').onsubmit=e=>{
   base.title=t;base.price=parseFloat(base.price)||0;base.rate=parseFloat(base.rate)||0;base.up=Math.max(0,parseFloat(base.up)||0);
   const wasPaid=!!base.paid;base.paid=$('#o_paid').checked;if(base.paid&&!wasPaid)base.paidAt=now();if(!base.paid)delete base.paidAt;
   if($('#o_itemin').value.trim()){addItems($('#o_itemin').value);$('#o_itemin').value=''}
-  base.items=draftItems.filter(x=>x.n.trim()).map(x=>{const cur=itemOf(base,x.id);return {...x,n:x.n.trim(),...(cur?{secs:cur.secs||0}:{})}});if(base.runm&&!itemOf(base,base.runm))delete base.runm;base.imgs=draftImgs;save(base);$('#dlg').close();renderAll();
+  base.items=draftItems.filter(x=>x.n.trim()).map(x=>{const cur=itemOf(base,x.id);return {...x,n:x.n.trim(),...(cur?{secs:cur.secs||0,ss:cur.ss||{}}:{})}});if(base.runm&&!itemOf(base,base.runm))delete base.runm;base.imgs=draftImgs;save(base);$('#dlg').close();renderAll();
 };
 async function addFiles(files){
   const fs=[...files].filter(f=>/^image\//.test(f.type));if(!fs.length)return;
@@ -803,16 +826,26 @@ $('#viewer').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){VI--;drawV()
 function setSel(id){sel=id;store('oz-sel',id||'')}
 let SELM={};try{SELM=JSON.parse(localStorage.getItem('oz-selm')||'{}')}catch(e){}
 const itemOf=(o,id)=>(o?.items||[]).find(x=>x.id===id);
+const STG=[['m','Model','#8b5cf6'],['s','Sculpt','#d946ef'],['t','Texture','#22c55e']],STN=Object.fromEntries(STG.map(x=>[x[0],x[1]]));
+const stgBtns=(oid,x,cls='')=>`<span class="stgs">${STG.map(([k,n,c])=>`<button type="button" class="stg${x.st?.[k]?' on':''}" style="--sc:${c}" data-so="${esc(oid)}" data-si="${esc(x.id)}" data-sk="${k}" title="${n}${x.st?.[k]?' done':''}" aria-label="${n}" aria-pressed="${!!x.st?.[k]}">${n[0]}</button>`).join('')}</span>`;
+function setStage(x,k,v){x.st={...(x.st||{}),[k]:v};if(STG.every(([q])=>x.st[q]))x.d=true;else if(!v)x.d=false}
+function toggleStage(oid,iid,k){const o=O[oid];if(!o)return;OPENML.add(o.id);mut(o,c=>{const x=itemOf(c,iid);if(x)setStage(x,k,!x.st?.[k])})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sk][data-so]');if(!b)return;e.preventDefault();e.stopPropagation();toggleStage(b.dataset.so,b.dataset.si,b.dataset.sk)},true);
 const itSecs=(o,x)=>(x.secs||0)+(o.run&&o.runm===x.id?(now()-o.run)/1000:0);
+const stSecs=(o,x,k)=>(x?.ss?.[k]||0)+(o.run&&o.runm===x?.id&&o.runk===k?(now()-o.run)/1000:0);
+const oStSecs=(o,k)=>(o.ss?.[k]||0)+(o.run&&o.runk===k?(now()-o.run)/1000:0);
+let SELS={};try{SELS=JSON.parse(localStorage.getItem('oz-sels')||'{}')}catch(e){}
+function selsOf(o){if(!o)return '';if(o.run)return o.runk||'';return SELS[o.id]||''}
+function setSels(o,k){SELS[o.id]=k;store('oz-sels',JSON.stringify(SELS))}
 function selmOf(o){if(!o)return '';if(o.run)return itemOf(o,o.runm)?o.runm:'';const m=SELM[o.id];return itemOf(o,m)?m:''}
 function setSelm(o,m){SELM[o.id]=m;store('oz-selm',JSON.stringify(SELM))}
-function credit(c,e){const s=c.run,d=(e-s)/1000;c.secs=(c.secs||0)+d;c.log=[...(c.log||[]),{s,e,...(c.runm?{m:c.runm}:{})}].slice(-300);const x=itemOf(c,c.runm);if(x)x.secs=(x.secs||0)+d;c.run=null;delete c.runm}
+function credit(c,e){const s=c.run,d=(e-s)/1000;c.secs=(c.secs||0)+d;c.log=[...(c.log||[]),{s,e,...(c.runm?{m:c.runm}:{})}].slice(-300);const x=itemOf(c,c.runm);if(x)x.secs=(x.secs||0)+d;const k=c.runk;if(k){c.log[c.log.length-1].k=k;c.ss={...(c.ss||{}),[k]:(c.ss?.[k]||0)+d};if(x)x.ss={...(x.ss||{}),[k]:(x.ss?.[k]||0)+d}}c.run=null;delete c.runm;delete c.runk}
 let lastT=0;
 function toggle(o){
   if(!o||now()-lastT<700)return;lastT=now();
   if(o.run){mut(o,c=>credit(c,now()))}
   else{const r=running();if(r&&r.id!==o.id)mut(r,c=>credit(c,now()));
-    const m=selmOf(o);mut(o,c=>{c.run=now();if(m)c.runm=m;if(c.status==='todo')c.status='doing'})}
+    const m=selmOf(o),k=selsOf(o);mut(o,c=>{c.run=now();if(m)c.runm=m;if(k)c.runk=k;if(c.status==='todo')c.status='doing'})}
 }
 function renderTimer(){
   const list=Object.values(O).filter(o=>o.status!=='done'||o.id===sel||o.run).sort((a,b)=>(b.run?1:0)-(a.run?1:0)||(b.created||0)-(a.created||0));
@@ -820,6 +853,8 @@ function renderTimer(){
   const ts=$('#tsel');if(document.activeElement!==ts){ts.innerHTML=list.length?list.map(o=>`<option value="${esc(o.id)}">${esc(o.title)}${o.client?' · '+esc(o.client):''}${o.run?' (running)':''}</option>`).join(''):'<option value="">No open orders</option>';ts.value=sel||''}
   {const o=O[sel],it=o?.items||[],ms=$('#tmsel');$('#tmw').hidden=!it.length;
     if(it.length&&document.activeElement!==ms){const m=selmOf(o);ms.innerHTML=`<option value="">Whole order (no model)</option>`+it.map(x=>`<option value="${esc(x.id)}">${x.d?'✓ ':''}${esc(x.n)} · ${fh(itSecs(o,x))}</option>`).join('');ms.value=m}}
+  {const o=O[sel],k=selsOf(o);$('#tstg').hidden=!o;
+    $('#tstg').innerHTML=o?[['','Any stage','']].concat(STG).map(([q,n,c])=>`<button type="button" data-ts="${q}" class="${q===k?'on':''}"${c?` style="--sc:${c}"`:''} aria-pressed="${q===k}">${n}</button>`).join(''):''}
   if(document.activeElement!==$('#rate'))$('#rate').value=S.rate??'';
   if(document.activeElement!==$('#ratec'))$('#ratec').value=S.ratec||'USD';
   tick();
@@ -830,7 +865,7 @@ function tick(){
   go.disabled=!o;go.classList.toggle('on',!!o?.run);go.textContent=o?.run?'PAUSE':o&&secsOf(o)>0?'RESUME':'START';
   $('#clock').classList.toggle('on',!!o?.run);
   const s=o?secsOf(o):0;$('#clock').textContent=clk(s);
-  {const cm=itemOf(o,selmOf(o));$('#tsub').textContent=o?`${cm?cm.n+' · '+fh(itSecs(o,cm))+' on this model':o.client||'No client'} · ${o.run?'running':'paused'}`:'Add an order on the board to start timing'}
+  {const cm=itemOf(o,selmOf(o)),k=selsOf(o);$('#tsub').textContent=o?`${cm?cm.n:o.client||'No client'}${k?' · '+STN[k]:''}${cm?' · '+fh(k?stSecs(o,cm,k):itSecs(o,cm))+' on this '+(k?'stage':'model'):k?' · '+fh(oStSecs(o,k))+' on this stage':''} · ${o.run?'running':'paused'}`:'Add an order on the board to start timing'}
   const r=rateOf(o),eUSD=toUSD(r.v,r.c)*s/3600;
   $('#earn').textContent=show(eUSD);
   $('#earn2').textContent=o?`at ${money(r.v,r.c)}/h · `+['USD','TRY','Robux'].filter(c=>c!==CUR).map(c=>money(fromUSD(eUSD,c),c)).join(' · '):'';
@@ -854,18 +889,21 @@ function drawModels(o){
   let ts=0,tp=0;
   const rows=it.map(x=>{const s=itSecs(o,x),h=s/3600,ph=share&&h>=1/60?share/h:null;if(h>=1/60){ts+=s;tp+=share}
     const cls=ph==null?'':rUSD>0?(ph>=rUSD?'good':'bad'):'';
-    return `<div class="${x.id===cm?'cur':''}${x.d?' dn':''}"><span title="${esc(x.n)}">${esc(x.n)}</span><em>${fh(s)}</em><em>${share?show(share):'—'}</em><b class="${cls}">${ph!=null?show(ph)+'/h':'—'}</b></div>`}).join('');
+    const tip=STG.map(([k,n])=>n+' '+fh(stSecs(o,x,k))).join(' · ');
+    return `<div class="${x.id===cm?'cur':''}${x.d?' dn':''}"><span title="${esc(x.n+' — '+tip)}">${esc(x.n)}</span>${stgBtns(o.id,x)}<em title="${esc(tip)}">${fh(s)}</em><em class="wc">${share?show(share):'—'}</em><b class="${cls}">${ph!=null?show(ph)+'/h':'—'}</b></div>`}).join('');
   const avg=ts>0&&tp>0?tp/(ts/3600):null,nt=it.filter(x=>itSecs(o,x)>=60).length,avgT=nt?ts/nt:0;
   const unt=it.length-nt,est=avgT&&unt?avgT*unt:0;
   el.innerHTML=`<h2 style="margin-top:20px">Models</h2>
   <div class="stat"><span>Each model is worth</span><b>${share?esc(show(share))+' <span class="mu" style="font-weight:400">('+esc(money(+o.price,o.cur||'USD'))+' ÷ '+it.length+')</span>':'set a price'}</b></div>
   <div class="stat"><span>Average per model</span><b>${nt?esc(fh(avgT))+' · '+(avg?esc(show(avg))+'/h':'—'):'—'}</b></div>
   ${est?`<div class="stat"><span>Est. time for the ${unt} untimed</span><b>${esc(fh(est))}</b></div>`:''}
-  <div class="mtab"><div><span>Model</span><em>Time</em><em>Worth</em><b>$/h</b></div>${rows}</div>
-  <p class="mu sm" style="margin:6px 0 0">The price is split evenly between the models. ${rUSD>0?'Green = at or above your rate, red = below.':''} Only time tracked on a model counts here.</p>`}
+  ${(()=>{const v=STG.map(([k,n,c])=>[n,c,oStSecs(o,k),it.filter(x=>x.st?.[k]).length]),T=v.reduce((a,x)=>a+x[2],0);
+    return `<div class="stat" style="display:block"><span>Stages</span>${T>0?`<div class="sbr">${v.map(([n,c,t])=>t>0?`<i style="width:${(t/T*100).toFixed(1)}%;background:${c}" title="${n} ${fh(t)}"></i>`:'').join('')}</div>`:''}<div class="slg" style="margin-top:6px">${v.map(([n,c,t,d])=>`<span><i style="background:${c}"></i>${n} ${fh(t)} · ${d}/${it.length} done</span>`).join('')}</div></div>`})()}
+  <div class="mtab"><div><span>Model</span><span>M S T</span><em>Time</em><em class="wc">Worth</em><b>$/h</b></div>${rows}</div>
+  <p class="mu sm" style="margin:6px 0 0">The price is split evenly between the models. ${rUSD>0?'Green = at or above your rate, red = below.':''} Only time tracked on a model counts here. Tap M, S or T to tick Model, Sculpt or Texture as done.</p>`}
 function renderLog(){
   const t0=new Date();t0.setHours(0,0,0,0);const A=t0.getTime(),ev=[];
-  Object.values(O).forEach(o=>{(o.log||[]).forEach(l=>{if(l.e>A)ev.push({o,s:Math.max(l.s,A),e:l.e,man:l.man,m:itemOf(o,l.m)?.n})});if(o.run)ev.push({o,s:Math.max(o.run,A),e:now(),live:1,m:itemOf(o,o.runm)?.n})});
+  Object.values(O).forEach(o=>{(o.log||[]).forEach(l=>{if(l.e>A)ev.push({o,s:Math.max(l.s,A),e:l.e,man:l.man,m:[itemOf(o,l.m)?.n,STN[l.k]].filter(Boolean).join(' · ')})});if(o.run)ev.push({o,s:Math.max(o.run,A),e:now(),live:1,m:[itemOf(o,o.runm)?.n,STN[o.runk]].filter(Boolean).join(' · ')})});
   ev.sort((a,b)=>b.s-a.s);const hm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
   const tot=ev.reduce((a,x)=>a+(x.e-x.s),0)/1000;
   $('#tlog').innerHTML=ev.length?`<div><time>Total</time><b>${fh(tot)}</b><em></em></div>`+ev.slice(0,12).map(x=>`<div><time>${x.man?'manual':hm(x.s)}</time><span>${esc(x.o.title)}${x.m?' <span class="mu">· '+esc(x.m)+'</span>':''}${x.live?' <span style="color:var(--acc)">· now</span>':''}</span><em>${x.man?(x.e>=x.s?'+':'−')+fh(Math.abs(x.e-x.s)/1000):fh((x.e-x.s)/1000)}</em></div>`).join(''):'<p class="mu sm" style="margin:0">No time logged yet today.</p>';
@@ -874,14 +912,17 @@ $('#go').onclick=()=>toggle(O[sel]);
 $('#rgo').onclick=()=>toggle(running()||O[sel]);
 $('#tsel').onchange=e=>{setSel(e.target.value);renderTimer()};
 $('#tmsel').onchange=e=>{const o=O[sel];if(!o)return;const m=e.target.value;setSelm(o,m);
-  if(o.run&&o.runm!==m){mut(o,c=>{const t=now();credit(c,t);c.run=t;if(m)c.runm=m})}else renderTimer();e.target.blur()};
+  if(o.run&&o.runm!==m){const k=o.runk;mut(o,c=>{const t=now();credit(c,t);c.run=t;if(m)c.runm=m;if(k)c.runk=k})}else renderTimer();e.target.blur()};
+$('#tstg').onclick=e=>{const b=e.target.closest('[data-ts]');const o=O[sel];if(!b||!o)return;const k=b.dataset.ts;setSels(o,k);
+  if(o.run&&(o.runk||'')!==k){const m=o.runm;mut(o,c=>{const t=now();credit(c,t);c.run=t;if(m)c.runm=m;if(k)c.runk=k})}else renderTimer()};
 $('#rate').onchange=e=>{S.rate=parseFloat(e.target.value)||0;saveS();renderAll()};
 $('#ratec').onchange=e=>{S.ratec=e.target.value;saveS();renderAll()};
 $('.adj').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
   if(a==='undo'){const u=undo.pop();if(!u)return;const o=JSON.parse(u);save(o);renderAll();return}
   const o=O[sel];if(!o)return;let d=+a*60;if(d<0)d=-Math.min(-d,secsOf(o));if(!d)return;
-  const m=selmOf(o);
-  mut(o,c=>{c.secs=Math.max(0,(c.secs||0)+d);const t=now();c.log=[...(c.log||[]),{s:t,e:t+d*1000,man:1,...(m?{m}:{})}].slice(-300);const x=itemOf(c,m);if(x)x.secs=Math.max(0,(x.secs||0)+d)})};
+  const m=selmOf(o),k=selsOf(o);
+  mut(o,c=>{c.secs=Math.max(0,(c.secs||0)+d);const t=now();c.log=[...(c.log||[]),{s:t,e:t+d*1000,man:1,...(m?{m}:{}),...(k?{k}:{})}].slice(-300);const x=itemOf(c,m);if(x)x.secs=Math.max(0,(x.secs||0)+d);
+    if(k){c.ss={...(c.ss||{}),[k]:Math.max(0,(c.ss?.[k]||0)+d)};if(x)x.ss={...(x.ss||{}),[k]:Math.max(0,(x.ss?.[k]||0)+d)}}})};
 document.addEventListener('keydown',e=>{if($('#timer').hidden||e.code!=='Space'||e.repeat)return;const t=document.activeElement?.tagName;if(/INPUT|TEXTAREA|SELECT|BUTTON/.test(t)||$('#dlg').open)return;e.preventDefault();toggle(O[sel])});
 setInterval(()=>{tick();if(new Date().getSeconds()%15===0){renderLog();kpis()}},1000);
 
@@ -1016,7 +1057,7 @@ $('#right').hidden=false;
 addEventListener('hashchange',()=>{$('#right').style.display=location.hash&&location.hash!=='#orders'?'none':''});if(location.hash&&location.hash!=='#orders')$('#right').style.display='none';
 
 /* csv + export */
-const rows=()=>Object.values(O).map(o=>({Model:o.title,Client:o.client||'',Status:(COLS.find(c=>c.k===o.status)||COLS[0]).n,Price:o.price||'',Currency:o.cur||'USD','Price USD':o.price?Math.round(toUSD(o.price,o.cur)*100)/100:'',Date:o.date||dstr(new Date(o.created||now())),Month:mname(mk(o)),Due:o.due||'',Hours:(secsOf(o)/3600).toFixed(2),Paid:o.paid?'Yes':'No',Upfront:o.up||'',Received:recv(o)||'',Left:left(o)||'',Models:(o.items||[]).map(x=>(x.d?'[x] ':'[ ] ')+x.n).join('; '),Notes:o.notes||''}));
+const rows=()=>Object.values(O).map(o=>({Model:o.title,Client:o.client||'',Status:(COLS.find(c=>c.k===o.status)||COLS[0]).n,Price:o.price||'',Currency:o.cur||'USD','Price USD':o.price?Math.round(toUSD(o.price,o.cur)*100)/100:'',Date:o.date||dstr(new Date(o.created||now())),Month:mname(mk(o)),Due:o.due||'',Hours:(secsOf(o)/3600).toFixed(2),Paid:o.paid?'Yes':'No',Upfront:o.up||'',Received:recv(o)||'',Left:left(o)||'',Models:(o.items||[]).map(x=>(x.d?'[x] ':'[ ] ')+x.n+(x.st&&STG.some(([k])=>x.st[k])?' ('+STG.filter(([k])=>x.st[k]).map(([,n])=>n).join('/')+')':'')).join('; '),Notes:o.notes||''}));
 $('#csvb').onclick=async e=>{const r=rows();if(!r.length)return;const h=Object.keys(r[0]);
   const txt=[h,...r.map(x=>h.map(k=>x[k]))].map(a=>a.map(v=>{v=String(v);return /[",\n\t]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n');
   try{await navigator.clipboard.writeText(txt);e.target.textContent='Copied: paste it in Google Sheets'}catch(x){e.target.textContent='Copy failed'}setTimeout(()=>e.target.textContent='Copy as CSV (for Google Sheets)',2500)};
@@ -1037,6 +1078,9 @@ else{
     db.doc('settings/main').onSnapshot(s=>{if(s.exists){Object.assign(S,s.data());renderAll();conv();rv()}},()=>{});
   })();
   (async()=>{assets=await C.use('assets')})();
+  (async()=>{try{const dk=await C.use('desktop');if(!dk?.install||dk.fs)return;const b=$('#inst');
+    const upd=async()=>{const st=await dk.install.state();if(st==='available'){b.hidden=false;b.title=b.ariaLabel='Install as an app';b.onclick=async()=>{try{await dk.install.request()}catch(e){}upd()}}
+      else if(st==='installed'&&dk.install.open){b.hidden=false;b.title=b.ariaLabel='Open the app';b.onclick=()=>dk.install.open()}else b.hidden=true};await upd()}catch(e){}})();
 }
 }
 </script>
